@@ -1,0 +1,556 @@
+{
+  "thread_id": "ticket-thread-23",
+  "main_rounds": [
+    {
+      "round": 1,
+      "sent": {
+        "system_prompt": "你是工单值班助手。回答简短、只用中文。用户问工单事实时调用 lookup_ticket；用户问刚才说过什么时，直接用对话历史回答，不要调用工具。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "查一下 INC-101，发生了什么？"
+          }
+        ],
+        "tools": [
+          {
+            "name": "lookup_ticket",
+            "description": "按工单号查根因与处置动作。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "",
+        "tool_calls": [
+          {
+            "name": "lookup_ticket",
+            "args": {
+              "ticket_id": "INC-101"
+            },
+            "id": "call_00_TFoLuB6Xwli6ycaI25E22739"
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "sent": {
+        "system_prompt": "你是工单值班助手。回答简短、只用中文。用户问工单事实时调用 lookup_ticket；用户问刚才说过什么时，直接用对话历史回答，不要调用工具。",
+        "message_count": 3,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "查一下 INC-101，发生了什么？"
+          },
+          {
+            "type": "AIMessage",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "lookup_ticket",
+                "args": {
+                  "ticket_id": "INC-101"
+                },
+                "id": "call_00_TFoLuB6Xwli6ycaI25E22739"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "工单 INC-101：根因是磁盘写满；处置是先扩容 200G，再重启 worker；关联变更单 CHG-08842。",
+            "tool_call_id": "call_00_TFoLuB6Xwli6ycaI25E22739"
+          }
+        ],
+        "tools": [
+          {
+            "name": "lookup_ticket",
+            "description": "按工单号查根因与处置动作。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "INC-101 的情况如下：\n- 根因：磁盘写满\n- 处置：先扩容 200G，再重启 worker\n- 关联变更单：CHG-08842",
+        "tool_calls": []
+      }
+    },
+    {
+      "round": 3,
+      "sent": {
+        "system_prompt": "你是工单值班助手。回答简短、只用中文。用户问工单事实时调用 lookup_ticket；用户问刚才说过什么时，直接用对话历史回答，不要调用工具。",
+        "message_count": 5,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "查一下 INC-101，发生了什么？"
+          },
+          {
+            "type": "AIMessage",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "lookup_ticket",
+                "args": {
+                  "ticket_id": "INC-101"
+                },
+                "id": "call_00_TFoLuB6Xwli6ycaI25E22739"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "工单 INC-101：根因是磁盘写满；处置是先扩容 200G，再重启 worker；关联变更单 CHG-08842。",
+            "tool_call_id": "call_00_TFoLuB6Xwli6ycaI25E22739"
+          },
+          {
+            "type": "AIMessage",
+            "content": "INC-101 的情况如下：\n- 根因：磁盘写满\n- 处置：先扩容 200G，再重启 worker\n- 关联变更单：CHG-08842"
+          },
+          {
+            "type": "HumanMessage",
+            "content": "刚才那个工单的根因是什么？一句话。"
+          }
+        ],
+        "tools": [
+          {
+            "name": "lookup_ticket",
+            "description": "按工单号查根因与处置动作。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "根因是磁盘写满。",
+        "tool_calls": []
+      }
+    },
+    {
+      "round": 4,
+      "sent": {
+        "system_prompt": "你是工单值班助手。回答简短、只用中文。用户问工单事实时调用 lookup_ticket；用户问刚才说过什么时，直接用对话历史回答，不要调用工具。",
+        "message_count": 7,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "查一下 INC-101，发生了什么？"
+          },
+          {
+            "type": "AIMessage",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "lookup_ticket",
+                "args": {
+                  "ticket_id": "INC-101"
+                },
+                "id": "call_00_TFoLuB6Xwli6ycaI25E22739"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "工单 INC-101：根因是磁盘写满；处置是先扩容 200G，再重启 worker；关联变更单 CHG-08842。",
+            "tool_call_id": "call_00_TFoLuB6Xwli6ycaI25E22739"
+          },
+          {
+            "type": "AIMessage",
+            "content": "INC-101 的情况如下：\n- 根因：磁盘写满\n- 处置：先扩容 200G，再重启 worker\n- 关联变更单：CHG-08842"
+          },
+          {
+            "type": "HumanMessage",
+            "content": "刚才那个工单的根因是什么？一句话。"
+          },
+          {
+            "type": "AIMessage",
+            "content": "根因是磁盘写满。"
+          },
+          {
+            "type": "HumanMessage",
+            "content": "记下处理方式：先扩容 200G，再重启 worker。"
+          }
+        ],
+        "tools": [
+          {
+            "name": "lookup_ticket",
+            "description": "按工单号查根因与处置动作。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "收到，我记下了：先扩容 200G，再重启 worker（关联 CHG-08842）。不过我只能在本轮对话中记住，没有写入工单系统的能力，需要我帮你更新工单记录的话，得由你在系统里操作。",
+        "tool_calls": []
+      }
+    },
+    {
+      "round": 5,
+      "sent": {
+        "system_prompt": "你是工单值班助手。回答简短、只用中文。用户问工单事实时调用 lookup_ticket；用户问刚才说过什么时，直接用对话历史回答，不要调用工具。",
+        "message_count": 9,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "查一下 INC-101，发生了什么？"
+          },
+          {
+            "type": "AIMessage",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "lookup_ticket",
+                "args": {
+                  "ticket_id": "INC-101"
+                },
+                "id": "call_00_TFoLuB6Xwli6ycaI25E22739"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "工单 INC-101：根因是磁盘写满；处置是先扩容 200G，再重启 worker；关联变更单 CHG-08842。",
+            "tool_call_id": "call_00_TFoLuB6Xwli6ycaI25E22739"
+          },
+          {
+            "type": "AIMessage",
+            "content": "INC-101 的情况如下：\n- 根因：磁盘写满\n- 处置：先扩容 200G，再重启 worker\n- 关联变更单：CHG-08842"
+          },
+          {
+            "type": "HumanMessage",
+            "content": "刚才那个工单的根因是什么？一句话。"
+          },
+          {
+            "type": "AIMessage",
+            "content": "根因是磁盘写满。"
+          },
+          {
+            "type": "HumanMessage",
+            "content": "记下处理方式：先扩容 200G，再重启 worker。"
+          },
+          {
+            "type": "AIMessage",
+            "content": "收到，我记下了：先扩容 200G，再重启 worker（关联 CHG-08842）。不过我只能在本轮对话中记住，没有写入工单系统的能力，需要我帮你更新工单记录的话，得由你在系统里操作。"
+          },
+          {
+            "type": "HumanMessage",
+            "content": "我刚才记的处理方式是什么？"
+          }
+        ],
+        "tools": [
+          {
+            "name": "lookup_ticket",
+            "description": "按工单号查根因与处置动作。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "你刚才记下的是：先扩容 200G，再重启 worker（关联变更单 CHG-08842）。",
+        "tool_calls": []
+      }
+    },
+    {
+      "round": 6,
+      "sent": {
+        "system_prompt": "你是工单值班助手。回答简短、只用中文。用户问工单事实时调用 lookup_ticket；用户问刚才说过什么时，直接用对话历史回答，不要调用工具。",
+        "message_count": 11,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "查一下 INC-101，发生了什么？"
+          },
+          {
+            "type": "AIMessage",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "lookup_ticket",
+                "args": {
+                  "ticket_id": "INC-101"
+                },
+                "id": "call_00_TFoLuB6Xwli6ycaI25E22739"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "工单 INC-101：根因是磁盘写满；处置是先扩容 200G，再重启 worker；关联变更单 CHG-08842。",
+            "tool_call_id": "call_00_TFoLuB6Xwli6ycaI25E22739"
+          },
+          {
+            "type": "AIMessage",
+            "content": "INC-101 的情况如下：\n- 根因：磁盘写满\n- 处置：先扩容 200G，再重启 worker\n- 关联变更单：CHG-08842"
+          },
+          {
+            "type": "HumanMessage",
+            "content": "刚才那个工单的根因是什么？一句话。"
+          },
+          {
+            "type": "AIMessage",
+            "content": "根因是磁盘写满。"
+          },
+          {
+            "type": "HumanMessage",
+            "content": "记下处理方式：先扩容 200G，再重启 worker。"
+          },
+          {
+            "type": "AIMessage",
+            "content": "收到，我记下了：先扩容 200G，再重启 worker（关联 CHG-08842）。不过我只能在本轮对话中记住，没有写入工单系统的能力，需要我帮你更新工单记录的话，得由你在系统里操作。"
+          },
+          {
+            "type": "HumanMessage",
+            "content": "我刚才记的处理方式是什么？"
+          },
+          {
+            "type": "AIMessage",
+            "content": "你刚才记下的是：先扩容 200G，再重启 worker（关联变更单 CHG-08842）。"
+          },
+          {
+            "type": "HumanMessage",
+            "content": "不用改，照刚才记的再复述一遍。"
+          }
+        ],
+        "tools": [
+          {
+            "name": "lookup_ticket",
+            "description": "按工单号查根因与处置动作。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "照刚才记的：先扩容 200G，再重启 worker（关联变更单 CHG-08842）。",
+        "tool_calls": []
+      }
+    }
+  ],
+  "main_tokens": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 346,
+      "completion_tokens": 60,
+      "total_tokens": 406
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 450,
+      "completion_tokens": 42,
+      "total_tokens": 492
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 491,
+      "completion_tokens": 26,
+      "total_tokens": 517
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 518,
+      "completion_tokens": 130,
+      "total_tokens": 648
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 583,
+      "completion_tokens": 49,
+      "total_tokens": 632
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 625,
+      "completion_tokens": 56,
+      "total_tokens": 681
+    }
+  ],
+  "branch_rounds": [
+    {
+      "round": 1,
+      "sent": {
+        "system_prompt": "你是工单值班助手。回答简短、只用中文。用户问工单事实时调用 lookup_ticket；用户问刚才说过什么时，直接用对话历史回答，不要调用工具。",
+        "message_count": 7,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "查一下 INC-101，发生了什么？"
+          },
+          {
+            "type": "AIMessage",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "lookup_ticket",
+                "args": {
+                  "ticket_id": "INC-101"
+                },
+                "id": "call_00_TFoLuB6Xwli6ycaI25E22739"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "工单 INC-101：根因是磁盘写满；处置是先扩容 200G，再重启 worker；关联变更单 CHG-08842。",
+            "tool_call_id": "call_00_TFoLuB6Xwli6ycaI25E22739"
+          },
+          {
+            "type": "AIMessage",
+            "content": "INC-101 的情况如下：\n- 根因：磁盘写满\n- 处置：先扩容 200G，再重启 worker\n- 关联变更单：CHG-08842"
+          },
+          {
+            "type": "HumanMessage",
+            "content": "刚才那个工单的根因是什么？一句话。"
+          },
+          {
+            "type": "AIMessage",
+            "content": "根因是磁盘写满。"
+          },
+          {
+            "type": "HumanMessage",
+            "content": "换个方案：先回滚到上一个稳定版本，再观察半小时。"
+          }
+        ],
+        "tools": [
+          {
+            "name": "lookup_ticket",
+            "description": "按工单号查根因与处置动作。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "这属于处置方案变更，我不能直接改工单处置。原 INC-101 的处置是扩容 200G + 重启 worker，关联 CHG-08842。\n\n“回滚上一个稳定版本 + 观察半小时”需走变更流程（新开/改变更单并审批），并确认两点：回滚是否会丢已写入数据、版本回滚与磁盘写满根因是否相关。要我按“回滚+观察30分钟”起草变更内容吗？",
+        "tool_calls": []
+      }
+    }
+  ],
+  "branch_tokens": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 518,
+      "completion_tokens": 168,
+      "total_tokens": 686
+    }
+  ],
+  "checkpoints": [
+    {
+      "step": 15,
+      "checkpoint_id": "1f1f72b4-408e-6dbe-800f-e503864e5d2c",
+      "parent": "1f1f72b4-3bb8-6204-800e-2d4bf99da1c3",
+      "source": "loop",
+      "messages": 12,
+      "next": [],
+      "last": "照刚才记的：先扩容 200G，再重启 worker（关联变更单 CHG-08842）。"
+    },
+    {
+      "step": 14,
+      "checkpoint_id": "1f1f72b4-3bb8-6204-800e-2d4bf99da1c3",
+      "parent": "1f1f72b4-3bb6-60ee-800d-677e5189adbb",
+      "source": "loop",
+      "messages": 11,
+      "next": [
+        "model"
+      ],
+      "last": "不用改，照刚才记的再复述一遍。"
+    },
+    {
+      "step": 13,
+      "checkpoint_id": "1f1f72b4-3bb6-60ee-800d-677e5189adbb",
+      "parent": "1f1f72b4-3ba2-60b2-800c-9b89e28fd3f5",
+      "source": "input",
+      "messages": 10,
+      "next": [
+        "__start__"
+      ],
+      "last": "你刚才记下的是：先扩容 200G，再重启 worker（关联变更单 CHG-08842）。"
+    },
+    {
+      "step": 12,
+      "checkpoint_id": "1f1f72b4-3ba2-60b2-800c-9b89e28fd3f5",
+      "parent": "1f1f72b4-379c-6ab2-800b-6b490bfe591b",
+      "source": "loop",
+      "messages": 10,
+      "next": [],
+      "last": "你刚才记下的是：先扩容 200G，再重启 worker（关联变更单 CHG-08842）。"
+    },
+    {
+      "step": 11,
+      "checkpoint_id": "1f1f72b4-379c-6ab2-800b-6b490bfe591b",
+      "parent": "1f1f72b4-3799-6a2e-800a-fe9b91d8eec4",
+      "source": "loop",
+      "messages": 9,
+      "next": [
+        "model"
+      ],
+      "last": "我刚才记的处理方式是什么？"
+    },
+    {
+      "step": 10,
+      "checkpoint_id": "1f1f72b4-3799-6a2e-800a-fe9b91d8eec4",
+      "parent": "1f1f72b4-3793-6638-8009-f58c2bf5887b",
+      "source": "input",
+      "messages": 8,
+      "next": [
+        "__start__"
+      ],
+      "last": "收到，我记下了：先扩容 200G，再重启 worker（关联 CHG-08842）。不过我只"
+    },
+    {
+      "step": 9,
+      "checkpoint_id": "1f1f72b4-3793-6638-8009-f58c2bf5887b",
+      "parent": "1f1f72b4-3069-6bc8-8008-52405542cc85",
+      "source": "loop",
+      "messages": 8,
+      "next": [],
+      "last": "收到，我记下了：先扩容 200G，再重启 worker（关联 CHG-08842）。不过我只"
+    },
+    {
+      "step": 8,
+      "checkpoint_id": "1f1f72b4-3069-6bc8-8008-52405542cc85",
+      "parent": "1f1f72b4-3068-6458-8007-88aef3d47f87",
+      "source": "loop",
+      "messages": 7,
+      "next": [
+        "model"
+      ],
+      "last": "记下处理方式：先扩容 200G，再重启 worker。"
+    },
+    {
+      "step": 7,
+      "checkpoint_id": "1f1f72b4-3068-6458-8007-88aef3d47f87",
+      "parent": "1f1f72b4-3063-6c5a-8006-2ae3be6b240e",
+      "source": "input",
+      "messages": 6,
+      "next": [
+        "__start__"
+      ],
+      "last": "根因是磁盘写满。"
+    },
+    {
+      "step": 6,
+      "checkpoint_id": "1f1f72b4-3063-6c5a-8006-2ae3be6b240e",
+      "parent": "1f1f72b4-2d9a-6e10-8005-c58a97205148",
+      "source": "loop",
+      "messages": 6,
+      "next": [],
+      "last": "根因是磁盘写满。"
+    }
+  ],
+  "raw_checkpoint_ids": [
+    "1f1f72b4-2443-6b0a-bfff-01698d7e1f04",
+    "1f1f72b4-2449-6780-8000-49059ed0644f",
+    "1f1f72b4-2a11-6078-8001-edcdb1aa1ff5",
+    "1f1f72b4-2a24-64c0-8002-2f13b5bf9601",
+    "1f1f72b4-2d8d-6c92-8003-7ac42e19702e",
+    "1f1f72b4-2d96-623e-8004-09051ba4fe4f",
+    "1f1f72b4-2d9a-6e10-8005-c58a97205148",
+    "1f1f72b4-3063-6c5a-8006-2ae3be6b240e",
+    "1f1f72b4-3068-6458-8007-88aef3d47f87",
+    "1f1f72b4-3069-6bc8-8008-52405542cc85",
+    "1f1f72b4-3793-6638-8009-f58c2bf5887b",
+    "1f1f72b4-3799-6a2e-800a-fe9b91d8eec4",
+    "1f1f72b4-379c-6ab2-800b-6b490bfe591b",
+    "1f1f72b4-3ba2-60b2-800c-9b89e28fd3f5",
+    "1f1f72b4-3bb6-60ee-800d-677e5189adbb",
+    "1f1f72b4-3bb8-6204-800e-2d4bf99da1c3",
+    "1f1f72b4-408e-6dbe-800f-e503864e5d2c"
+  ]
+}

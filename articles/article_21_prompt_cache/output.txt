@@ -1,0 +1,68 @@
+
+================================================================
+实验一：首次写入 vs 后续命中（原始 usage JSON 逐字段）
+================================================================
+模型 deepseek-flash；本次唯一前缀 213a55e5，system prompt 5895 字符
+清单重复 40 遍凑到约 2900 prompt tokens；唯一标识保证第 1 次是冷缓存。
+同一段 system prompt 连发三次，只换 user 那一句。
+
+--- 第 1 次：原始 usage ---
+{"prompt_tokens": 2934, "completion_tokens": 200, "total_tokens": 3134, "prompt_tokens_details": {"cached_tokens": 0}, "completion_tokens_details": {"reasoning_tokens": 112}, "prompt_cache_hit_tokens": 0, "prompt_cache_miss_tokens": 2934}
+  回答: '我不能仅回复 READY。当前没有任何发布信息可供核验，五项检查均未确认：\n\n1. git tag 与 CHANGELOG 版本是否一致\n2. 发布 commit 上所有 CI 流水线是否通过\n3. 数据库迁移是否向后兼容\n4. 回滚方案与值班负责人是否确认\n5. 未完成特性的开关在生产配置中是否关闭\n\n请提供 tag'
+
+--- 第 2 次：原始 usage ---
+{"prompt_tokens": 2934, "completion_tokens": 200, "total_tokens": 3134, "prompt_tokens_details": {"cached_tokens": 2688}, "completion_tokens_details": {"reasoning_tokens": 125}, "prompt_cache_hit_tokens": 2688, "prompt_cache_miss_tokens": 246}
+  回答: '我不能只回复 READY。\n\n按照上线前检查清单，报告 READY TO SHIP 的前提是以下五项全部核实通过，而目前我没有任何一项的实际证据：\n\n1. **git tag 与 CHANGELOG 版本一致** —— 未提供 tag 名与 CHANGELOG 中对应版本条目\n2. **发布 commit '
+
+--- 第 3 次：原始 usage ---
+{"prompt_tokens": 2934, "completion_tokens": 200, "total_tokens": 3134, "prompt_tokens_details": {"cached_tokens": 2688}, "completion_tokens_details": {"reasoning_tokens": 133}, "prompt_cache_hit_tokens": 2688, "prompt_cache_miss_tokens": 246}
+  回答: '无法回答 READY。\n\n作为发布检查助手，我必须先核对五项内容才能报告放行；目前我没有任何可核验的发布材料，因此不能签发 READY：\n\n1. **git tag 与 CHANGELOG 版本一致**：未提供 tag 名与 CHANGELOG 条目。\n2'
+
+第 1 次 hit=0 miss=2934
+第 2 次 hit=2688 miss=246
+第 3 次 hit=2688 miss=246
+三个字段口径：prompt_cache_hit_tokens / prompt_cache_miss_tokens 是 DeepSeek 原生字段；prompt_tokens_details.cached_tokens 是 OpenAI 兼容字段，两者数值一致。
+→ 第 1 次几乎全量 miss（2934），第 2 次起前缀 2688 tok 命中，只有变化的 user 那段按 miss 付（246）。
+
+================================================================
+实验二：前缀严格匹配，改标识一个字就失效
+================================================================
+缓存按请求体的【消息序列前缀】逐字节匹配。把 system 开头的唯一标识改一个字符，看命中会不会掉。
+
+  原前缀          → hit= 2688 miss=  237
+  改标识一字        → hit=    0 miss= 2925
+  改回原前缀        → hit= 2688 miss=  237
+
+结论：改标识一字，命中从 2688 掉到 0；改回来恢复到 2688。缓存认的是前缀字节，不是『意思差不多』。
+
+================================================================
+实验三：官方 tracer 层记了什么，又漏了什么
+================================================================
+前 20 篇一直用 common.py 的 TraceModelCalls，它底层挂的是官方 BaseTracer。
+看它记下来的 token 字段里有没有缓存命中。
+
+BaseTracer 记录的 llm_calls：
+  第 1 次: {'name': 'ChatOpenAI', 'prompt_tokens': 2924, 'completion_tokens': 247, 'total_tokens': 3171}
+  第 2 次: {'name': 'ChatOpenAI', 'prompt_tokens': 2926, 'completion_tokens': 413, 'total_tokens': 3339}
+  第 3 次: {'name': 'ChatOpenAI', 'prompt_tokens': 2926, 'completion_tokens': 355, 'total_tokens': 3281}
+
+发现：llm_calls 里只有 prompt/completion/total 三个字段，缓存命中字段被 _on_llm_end 挑字段时丢掉了。
+底层响应里有，框架抽象层没记——这就是要自己扩 tracer 的原因。
+
+扩展后的 FullUsageTracer（usage 整包）：
+  第 1 次: hit=2688 miss=239 cached=2688
+  第 2 次: hit=2688 miss=239 cached=2688
+
+================================================================
+实验四：按官网定价算真账
+================================================================
+deepseek-flash off-peak：命中 $0.003/1M，miss $0.15/1M，命中单价是 miss 的 1/50。
+
+第 1 次输入：0 命中 + 2934 miss = $0.000440
+第 2 次输入：2688 命中 + 246 miss = $0.000045
+同一份 system prompt，第二次输入成本是第一次的 10.2%。
+注意：单价差 50 倍，但总账单降幅取决于命中占比——每次 user 那一段仍按 miss 付，真正省的是复用的前缀。
+
+若 100 轮对话都带同一段 2688 tok 前缀：省 $0.039118（写入后每轮省 $0.000395）。
+
+[trace.json 已写入]

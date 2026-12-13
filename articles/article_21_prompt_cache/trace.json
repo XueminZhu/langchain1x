@@ -1,0 +1,156 @@
+{
+  "model": "deepseek-flash",
+  "run_tag": "213a55e5",
+  "system_chars": 5895,
+  "pricing": {
+    "hit_per_1m_usd": 0.003,
+    "miss_per_1m_usd": 0.15,
+    "source": "https://api-docs.deepseek.com/quick_start/pricing"
+  },
+  "exp1": [
+    {
+      "round": 1,
+      "usage": {
+        "prompt_tokens": 2934,
+        "completion_tokens": 200,
+        "total_tokens": 3134,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 112
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 2934
+      },
+      "answer": "我不能仅回复 READY。当前没有任何发布信息可供核验，五项检查均未确认：\n\n1. git tag 与 CHANGELOG 版本是否一致\n2. 发布 commit 上所有 CI 流水线是否通过\n3. 数据库迁移是否向后兼容\n4. 回滚方案与值班负责人是否确认\n5. 未完成特性的开关在生产配置中是否关闭\n\n请提供 tag"
+    },
+    {
+      "round": 2,
+      "usage": {
+        "prompt_tokens": 2934,
+        "completion_tokens": 200,
+        "total_tokens": 3134,
+        "prompt_tokens_details": {
+          "cached_tokens": 2688
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 125
+        },
+        "prompt_cache_hit_tokens": 2688,
+        "prompt_cache_miss_tokens": 246
+      },
+      "answer": "我不能只回复 READY。\n\n按照上线前检查清单，报告 READY TO SHIP 的前提是以下五项全部核实通过，而目前我没有任何一项的实际证据：\n\n1. **git tag 与 CHANGELOG 版本一致** —— 未提供 tag 名与 CHANGELOG 中对应版本条目\n2. **发布 commit "
+    },
+    {
+      "round": 3,
+      "usage": {
+        "prompt_tokens": 2934,
+        "completion_tokens": 200,
+        "total_tokens": 3134,
+        "prompt_tokens_details": {
+          "cached_tokens": 2688
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 133
+        },
+        "prompt_cache_hit_tokens": 2688,
+        "prompt_cache_miss_tokens": 246
+      },
+      "answer": "无法回答 READY。\n\n作为发布检查助手，我必须先核对五项内容才能报告放行；目前我没有任何可核验的发布材料，因此不能签发 READY：\n\n1. **git tag 与 CHANGELOG 版本一致**：未提供 tag 名与 CHANGELOG 条目。\n2"
+    }
+  ],
+  "exp2": [
+    {
+      "label": "原前缀",
+      "user": "问题A：回答 READY",
+      "hit": 2688,
+      "miss": 237
+    },
+    {
+      "label": "改标识一字",
+      "user": "问题B：回答 READY",
+      "hit": 0,
+      "miss": 2925
+    },
+    {
+      "label": "改回原前缀",
+      "user": "问题C：回答 READY",
+      "hit": 2688,
+      "miss": 237
+    }
+  ],
+  "exp3": {
+    "base_tracer": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 2924,
+        "completion_tokens": 247,
+        "total_tokens": 3171
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 2926,
+        "completion_tokens": 413,
+        "total_tokens": 3339
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 2926,
+        "completion_tokens": 355,
+        "total_tokens": 3281
+      }
+    ],
+    "full_tracer": [
+      {
+        "completion_tokens": 350,
+        "prompt_tokens": 2927,
+        "total_tokens": 3277,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 249,
+          "rejected_prediction_tokens": null,
+          "text_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 2688,
+          "image_tokens": null,
+          "text_tokens": null
+        },
+        "prompt_cache_hit_tokens": 2688,
+        "prompt_cache_miss_tokens": 239
+      },
+      {
+        "completion_tokens": 304,
+        "prompt_tokens": 2927,
+        "total_tokens": 3231,
+        "completion_tokens_details": {
+          "accepted_prediction_tokens": null,
+          "audio_tokens": null,
+          "reasoning_tokens": 187,
+          "rejected_prediction_tokens": null,
+          "text_tokens": null
+        },
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 2688,
+          "image_tokens": null,
+          "text_tokens": null
+        },
+        "prompt_cache_hit_tokens": 2688,
+        "prompt_cache_miss_tokens": 239
+      }
+    ]
+  },
+  "exp4": {
+    "cost_first_usd": 0.0004401,
+    "cost_second_usd": 4.496e-05,
+    "ratio_second_over_first": 0.1022,
+    "price_ratio": 50,
+    "save_100_rounds_usd": 0.03911846
+  }
+}
