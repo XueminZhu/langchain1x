@@ -1,5 +1,14 @@
 # LangChain 1.x 实战系列 · 配套代码
 
+## 关注公众号与技术交流群
+
+| 公众号「敏叔侃技术」 | 技术交流群「敏叔侃技术」 |
+|---|---|
+| <img src="assets/wechat-official-account-qrcode.jpg" width="240" alt="公众号二维码"> | <img src="assets/wechat-group-qrcode.jpg" width="240" alt="技术交流群二维码"> |
+| 扫码看系列正文与合集 | 扫码交流代码、环境和文章里的实验 |
+
+群二维码按图片标注在 **12 月 21 日前有效**，过期后请先关注公众号获取重新进入的二维码。
+
 这是微信公众号「敏叔侃技术」第二季《LangChain 1.x 实战系列》的配套代码仓库。
 
 文章首发在公众号，本仓库只放可运行代码、真实输出和底层交互记录。建议的阅读顺序是：先读公众号正文，再回到对应目录看 `README.md` → `main.py` → `output.txt` → `trace.json`。每篇文章一个目录，目录名里的编号与文章序号一一对应。
@@ -12,15 +21,6 @@
 - `README.md`：这篇跑什么、怎么跑、该看哪几行
 
 底层交互用两条通道取证：`TraceModelCalls` 抓组装后真正交给模型的 messages / tools / system prompt，`TokenTracer` 抓每次调用的 token usage。文中提到的源码断言都带 `文件:行号`，可以在依赖包里逐条对上。
-
-## 关注公众号与技术交流群
-
-| 公众号「敏叔侃技术」 | 技术交流群「敏叔侃技术」 |
-|---|---|
-| <img src="assets/wechat-official-account-qrcode.jpg" width="240" alt="公众号二维码"> | <img src="assets/wechat-group-qrcode.jpg" width="240" alt="技术交流群二维码"> |
-| 扫码看系列正文与合集 | 扫码交流代码、环境和文章里的实验 |
-
-群二维码按图片标注在 **12 月 21 日前有效**，过期后请先关注公众号获取重新进入的二维码。
 
 ## 文章地图
 
