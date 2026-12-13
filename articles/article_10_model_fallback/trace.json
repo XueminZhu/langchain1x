@@ -1,0 +1,98 @@
+{
+  "topic": "ModelFallbackMiddleware 备用链与 Retry/Fallback 边界",
+  "chain_order": {
+    "attempts": [
+      "主模型",
+      "备用1",
+      "deepseek-flash",
+      "主模型",
+      "备用1",
+      "deepseek-flash"
+    ],
+    "primary_calls": 2,
+    "backup1_calls": 2,
+    "backup2": "真实模型接管"
+  },
+  "all_fail": {
+    "exception": "ConnectionError",
+    "from": "最后一个备用（重抛 last_exception）",
+    "calls": {
+      "primary": 1,
+      "backup1": 1,
+      "backup2": 1
+    }
+  },
+  "order_A_fallback_retry": {
+    "captured": [
+      "主模型",
+      "主模型",
+      "主模型",
+      "主模型"
+    ],
+    "fallback_triggered": false,
+    "flaky_calls": 4
+  },
+  "order_B_retry_fallback": {
+    "captured": [
+      "主模型",
+      "备用",
+      "主模型",
+      "备用",
+      "主模型",
+      "备用",
+      "主模型",
+      "备用"
+    ],
+    "primary_calls": 4,
+    "backup_calls": 4,
+    "meaning": "Retry 保护整条备用链"
+  },
+  "wire": {
+    "request_model_field": "唯一变化字段",
+    "gateway_echo": "deepseek-chat 与 deepseek-flash 回显相同（同路由）"
+  },
+  "token_usage": {
+    "agent_chain": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 319,
+        "completion_tokens": 105,
+        "total_tokens": 424
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 452,
+        "completion_tokens": 32,
+        "total_tokens": 484
+      }
+    ],
+    "agent_order_A": [
+      {
+        "name": "FlakyModel",
+        "prompt_tokens": 319,
+        "completion_tokens": 62,
+        "total_tokens": 381
+      },
+      {
+        "name": "FlakyModel",
+        "prompt_tokens": 409,
+        "completion_tokens": 33,
+        "total_tokens": 442
+      }
+    ],
+    "agent_order_B": [
+      {
+        "name": "FlakyModel",
+        "prompt_tokens": 319,
+        "completion_tokens": 59,
+        "total_tokens": 378
+      },
+      {
+        "name": "FlakyModel",
+        "prompt_tokens": 406,
+        "completion_tokens": 30,
+        "total_tokens": 436
+      }
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+
+================================================================
+一、@tool 把 Python 函数变成了什么
+================================================================
+函数名 -> name: get_order_status
+docstring -> description:
+   '根据订单号查询订单状态。\n\n    Args:\n        order_id: 订单编号，例如 A1001。\n        include_history: 是否附带物流历史。'
+类型注解 -> args:
+   {"order_id": {"title": "Order Id", "type": "string"}, "include_history": {"default": false, "title": "Include History", "type": "boolean"}}
+
+转成 OpenAI function schema（这就是模型真正看到的）：
+{
+  "name": "get_order_status",
+  "description": "根据订单号查询订单状态。\n\n    Args:\n        order_id: 订单编号，例如 A1001。\n        include_history: 是否附带物流历史。",
+  "parameters": {
+    "properties": {
+      "order_id": {
+        "type": "string"
+      },
+      "include_history": {
+        "default": false,
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "order_id"
+    ],
+    "type": "object"
+  }
+}
+
+================================================================
+二、这份 schema 怎么进请求体：真实 trace 抓 tools 字段
+================================================================
+第 1 轮请求体里的 tools 字段（OpenAI 标准 function 格式）：
+[
+  {
+    "name": "get_order_status",
+    "description": "根据订单号查询订单状态。\n\n    Args:\n        order_id: 订单编号，例如 A1001。\n        include_history: 是否附带物流历史。",
+    "parameters": {
+      "properties": {
+        "order_id": {
+          "type": "string"
+        },
+        "include_history": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "order_id"
+      ],
+      "type": "object"
+    }
+  }
+]
+
+消息数: 1
+模型返回 tool_calls: [{'name': 'get_order_status', 'args': {'order_id': 'A1001', 'include_history': True}, 'id': 'call_00_ET_pqz2CfrCUnTvXk4NRSco5852'}]
+
+================================================================
+三、ToolNode 怎么按 name 找到函数并执行
+================================================================
+ToolNode 内部的按名索引 tools_by_name:
+   ['get_order_status', 'get_weather', 'cancel_order']
+
+喂给它一个 call：name=get_weather, args={city: 上海}
+ ToolNode 返回: ToolMessage '上海：晴，26°C'
+ tool_call_id: call_test_weather
+
+源码（ToolNode.__init__）按工具 name 建索引：
+    self._tools_by_name[tool_.name] = tool_
+源码（ToolNode._run_one）按 call 的 name 取工具：
+    tool = self.tools_by_name.get(call["name"])
+
+================================================================
+四、工具多了怎么办：LLMToolSelectorMiddleware 先筛一轮
+================================================================
+原本给 agent 的工具: ['get_order_status', 'get_weather', 'cancel_order']
+第 1 轮主模型实际拿到的工具: ['get_weather']
+第 2 轮主模型实际拿到的工具: ['get_weather']
+
+最终回答: 上海今天天气晴，气温 26°C，适合外出活动。
+主模型轮次: 2   全部 LLM 调用(含选择器): 4
+
+================================================================
+汇总
+================================================================
+三工具按名索引: ['get_order_status', 'get_weather', 'cancel_order']
+ToolNode 现场执行结果: 上海：晴，26°C
+主模型 token: [(350, 68), (441, 111)]

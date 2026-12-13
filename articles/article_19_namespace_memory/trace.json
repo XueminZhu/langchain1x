@@ -1,0 +1,366 @@
+{
+  "trace_full": {
+    "exp1": {
+      "thread_a": "pay-service 用 TypeScript，包管理器是 pnpm（测试用 vitest）。这是本对话里的记忆，未写入持久存储。",
+      "thread_b": "我这边没有 pay-service 的长期记忆记录，当前这轮也没有可用的工具去读写记忆，所以查不到它的语言和包管理器。\n\n你告诉我一下（比如 Go + go mod、TypeScript + pnpm），我记下来以后按项目名直接读。"
+    },
+    "exp2": {
+      "write_thread_answer": "已存入 pay-service 的 prefs：TypeScript、pnpm、vitest 三条偏好。之后要查这个项目的偏好，我就按 pay-service + prefs 读取。",
+      "read_thread_answer": "pay-service 的 prefs 记为：语言/运行时 TypeScript、包管理器 pnpm、测试框架 vitest。需要我再补充或修改某条吗？",
+      "namespace": [
+        "memory",
+        "pay-service",
+        "prefs"
+      ],
+      "items": [
+        {
+          "project": "pay-service",
+          "scope": "prefs",
+          "fact": "语言/运行时使用 TypeScript"
+        },
+        {
+          "project": "pay-service",
+          "scope": "prefs",
+          "fact": "包管理器使用 pnpm"
+        },
+        {
+          "project": "pay-service",
+          "scope": "prefs",
+          "fact": "测试框架使用 vitest"
+        }
+      ],
+      "write_thread": "write-thread",
+      "read_thread": "brand-new-thread"
+    },
+    "exp3": {
+      "data_answer": "data-platform 的 prefs 目前是空的，没有任何已存偏好。需要我把某项偏好记进去吗？",
+      "namespaces": [
+        [
+          "memory",
+          "pay-service",
+          "prefs"
+        ]
+      ],
+      "ns_details": {
+        "('memory', 'pay-service', 'prefs')": [
+          {
+            "project": "pay-service",
+            "scope": "prefs",
+            "fact": "语言/运行时使用 TypeScript"
+          },
+          {
+            "project": "pay-service",
+            "scope": "prefs",
+            "fact": "包管理器使用 pnpm"
+          },
+          {
+            "project": "pay-service",
+            "scope": "prefs",
+            "fact": "测试框架使用 vitest"
+          }
+        ]
+      },
+      "data_direct_count": 0
+    },
+    "exp4": {
+      "search_memory": [
+        {
+          "namespace": [
+            "memory",
+            "pay-service",
+            "prefs"
+          ],
+          "key": "item-1",
+          "value": {
+            "project": "pay-service",
+            "scope": "prefs",
+            "fact": "语言/运行时使用 TypeScript"
+          }
+        },
+        {
+          "namespace": [
+            "memory",
+            "pay-service",
+            "prefs"
+          ],
+          "key": "item-2",
+          "value": {
+            "project": "pay-service",
+            "scope": "prefs",
+            "fact": "包管理器使用 pnpm"
+          }
+        },
+        {
+          "namespace": [
+            "memory",
+            "pay-service",
+            "prefs"
+          ],
+          "key": "item-3",
+          "value": {
+            "project": "pay-service",
+            "scope": "prefs",
+            "fact": "测试框架使用 vitest"
+          }
+        },
+        {
+          "namespace": [
+            "memory",
+            "data-platform",
+            "prefs"
+          ],
+          "key": "item-1",
+          "value": {
+            "project": "data-platform",
+            "scope": "prefs",
+            "fact": "用 Python 3.12 和 uv，lint 用 ruff"
+          }
+        },
+        {
+          "namespace": [
+            "memory",
+            "pay-service",
+            "decisions"
+          ],
+          "key": "item-1",
+          "value": {
+            "project": "pay-service",
+            "scope": "decisions",
+            "fact": "2026-12-13 决定迁移到 pnpm workspace"
+          }
+        }
+      ],
+      "search_pay": [
+        {
+          "namespace": [
+            "memory",
+            "pay-service",
+            "prefs"
+          ],
+          "key": "item-1",
+          "value": {
+            "project": "pay-service",
+            "scope": "prefs",
+            "fact": "语言/运行时使用 TypeScript"
+          }
+        },
+        {
+          "namespace": [
+            "memory",
+            "pay-service",
+            "prefs"
+          ],
+          "key": "item-2",
+          "value": {
+            "project": "pay-service",
+            "scope": "prefs",
+            "fact": "包管理器使用 pnpm"
+          }
+        },
+        {
+          "namespace": [
+            "memory",
+            "pay-service",
+            "prefs"
+          ],
+          "key": "item-3",
+          "value": {
+            "project": "pay-service",
+            "scope": "prefs",
+            "fact": "测试框架使用 vitest"
+          }
+        },
+        {
+          "namespace": [
+            "memory",
+            "pay-service",
+            "decisions"
+          ],
+          "key": "item-1",
+          "value": {
+            "project": "pay-service",
+            "scope": "decisions",
+            "fact": "2026-12-13 决定迁移到 pnpm workspace"
+          }
+        }
+      ],
+      "search_pay_prefs_count": 3,
+      "namespaces": [
+        [
+          "memory",
+          "data-platform",
+          "prefs"
+        ],
+        [
+          "memory",
+          "pay-service",
+          "decisions"
+        ],
+        [
+          "memory",
+          "pay-service",
+          "prefs"
+        ]
+      ]
+    },
+    "exp1_tool_calls": [
+      {
+        "round": 1,
+        "tool_calls": [],
+        "sent_count": 1
+      },
+      {
+        "round": 2,
+        "tool_calls": [],
+        "sent_count": 3
+      },
+      {
+        "round": 3,
+        "tool_calls": [],
+        "sent_count": 1
+      }
+    ],
+    "exp2_tool_calls": [
+      {
+        "round": 1,
+        "tool_calls": [
+          {
+            "name": "remember",
+            "args": {
+              "project": "pay-service",
+              "scope": "prefs",
+              "fact": "语言/运行时使用 TypeScript"
+            },
+            "id": "call_00_2O2NtdB2cHs7JjiSgSTw1302"
+          },
+          {
+            "name": "remember",
+            "args": {
+              "project": "pay-service",
+              "scope": "prefs",
+              "fact": "包管理器使用 pnpm"
+            },
+            "id": "call_01_7QIFyx4TcjSQgBgyIAtD8717"
+          },
+          {
+            "name": "remember",
+            "args": {
+              "project": "pay-service",
+              "scope": "prefs",
+              "fact": "测试框架使用 vitest"
+            },
+            "id": "call_02_OyqiJjUbFAqzptnRwTxL8572"
+          }
+        ],
+        "sent_count": 1
+      },
+      {
+        "round": 2,
+        "tool_calls": [],
+        "sent_count": 5
+      },
+      {
+        "round": 3,
+        "tool_calls": [
+          {
+            "name": "recall",
+            "args": {
+              "project": "pay-service",
+              "scope": "prefs"
+            },
+            "id": "call_00_ET_E5VnBqKcDMNCFmchOSYM2946"
+          }
+        ],
+        "sent_count": 1
+      },
+      {
+        "round": 4,
+        "tool_calls": [],
+        "sent_count": 3
+      }
+    ],
+    "exp3_tool_calls": [
+      {
+        "round": 1,
+        "tool_calls": [
+          {
+            "name": "recall",
+            "args": {
+              "project": "data-platform",
+              "scope": "prefs"
+            },
+            "id": "call_00_Dq4d3crAX6n9q8wip4Fy4114"
+          }
+        ],
+        "sent_count": 1
+      },
+      {
+        "round": 2,
+        "tool_calls": [],
+        "sent_count": 3
+      }
+    ]
+  },
+  "token_usage": {
+    "exp1": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 82,
+        "completion_tokens": 305,
+        "total_tokens": 387
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 151,
+        "completion_tokens": 77,
+        "total_tokens": 228
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 69,
+        "completion_tokens": 246,
+        "total_tokens": 315
+      }
+    ],
+    "exp2": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 453,
+        "completion_tokens": 273,
+        "total_tokens": 726
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 809,
+        "completion_tokens": 39,
+        "total_tokens": 848
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 440,
+        "completion_tokens": 56,
+        "total_tokens": 496
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 532,
+        "completion_tokens": 38,
+        "total_tokens": 570
+      }
+    ],
+    "exp3": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 440,
+        "completion_tokens": 74,
+        "total_tokens": 514
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 534,
+        "completion_tokens": 25,
+        "total_tokens": 559
+      }
+    ]
+  }
+}

@@ -1,0 +1,447 @@
+{
+  "exp1_smoke": {
+    "final": "订单 ORD-20241201-001 的金额是 ¥268.00。"
+  },
+  "exp2_breakeven": {
+    "base_profile": [
+      {
+        "round": 1,
+        "model_calls": 2,
+        "prompt_tokens": 1079,
+        "state_messages": 5,
+        "gc_fired": false
+      },
+      {
+        "round": 2,
+        "model_calls": 2,
+        "prompt_tokens": 1915,
+        "state_messages": 10,
+        "gc_fired": false
+      },
+      {
+        "round": 3,
+        "model_calls": 2,
+        "prompt_tokens": 2501,
+        "state_messages": 14,
+        "gc_fired": false
+      },
+      {
+        "round": 4,
+        "model_calls": 2,
+        "prompt_tokens": 2948,
+        "state_messages": 18,
+        "gc_fired": false
+      },
+      {
+        "round": 5,
+        "model_calls": 2,
+        "prompt_tokens": 3624,
+        "state_messages": 22,
+        "gc_fired": false
+      },
+      {
+        "round": 6,
+        "model_calls": 2,
+        "prompt_tokens": 4088,
+        "state_messages": 26,
+        "gc_fired": false
+      },
+      {
+        "round": 7,
+        "model_calls": 2,
+        "prompt_tokens": 4545,
+        "state_messages": 30,
+        "gc_fired": false
+      },
+      {
+        "round": 8,
+        "model_calls": 2,
+        "prompt_tokens": 5273,
+        "state_messages": 34,
+        "gc_fired": false
+      },
+      {
+        "round": 9,
+        "model_calls": 2,
+        "prompt_tokens": 5972,
+        "state_messages": 38,
+        "gc_fired": false
+      },
+      {
+        "round": 10,
+        "model_calls": 2,
+        "prompt_tokens": 6731,
+        "state_messages": 43,
+        "gc_fired": false
+      },
+      {
+        "round": 11,
+        "model_calls": 2,
+        "prompt_tokens": 7389,
+        "state_messages": 47,
+        "gc_fired": false
+      },
+      {
+        "round": 12,
+        "model_calls": 1,
+        "prompt_tokens": 3832,
+        "state_messages": 49,
+        "gc_fired": false
+      }
+    ],
+    "gc_profile": [
+      {
+        "round": 1,
+        "model_calls": 2,
+        "prompt_tokens": 1107,
+        "state_messages": 5,
+        "gc_fired": false
+      },
+      {
+        "round": 2,
+        "model_calls": 2,
+        "prompt_tokens": 1852,
+        "state_messages": 10,
+        "gc_fired": false
+      },
+      {
+        "round": 3,
+        "model_calls": 2,
+        "prompt_tokens": 2447,
+        "state_messages": 14,
+        "gc_fired": false
+      },
+      {
+        "round": 4,
+        "model_calls": 2,
+        "prompt_tokens": 2892,
+        "state_messages": 18,
+        "gc_fired": false
+      },
+      {
+        "round": 5,
+        "model_calls": 2,
+        "prompt_tokens": 3587,
+        "state_messages": 22,
+        "gc_fired": false
+      },
+      {
+        "round": 6,
+        "model_calls": 2,
+        "prompt_tokens": 4050,
+        "state_messages": 26,
+        "gc_fired": false
+      },
+      {
+        "round": 7,
+        "model_calls": 3,
+        "prompt_tokens": 5411,
+        "state_messages": 12,
+        "gc_fired": true
+      },
+      {
+        "round": 8,
+        "model_calls": 2,
+        "prompt_tokens": 4185,
+        "state_messages": 16,
+        "gc_fired": false
+      },
+      {
+        "round": 9,
+        "model_calls": 2,
+        "prompt_tokens": 4821,
+        "state_messages": 20,
+        "gc_fired": false
+      },
+      {
+        "round": 10,
+        "model_calls": 2,
+        "prompt_tokens": 5580,
+        "state_messages": 25,
+        "gc_fired": false
+      },
+      {
+        "round": 11,
+        "model_calls": 3,
+        "prompt_tokens": 6919,
+        "state_messages": 13,
+        "gc_fired": true
+      },
+      {
+        "round": 12,
+        "model_calls": 1,
+        "prompt_tokens": 2333,
+        "state_messages": 15,
+        "gc_fired": false
+      }
+    ],
+    "base_total_prompt": 49897,
+    "gc_total_prompt": 45184,
+    "gc_events": [
+      7,
+      11
+    ],
+    "breakeven_round": 7
+  },
+  "exp3_fault_drill": {
+    "profile": [
+      {
+        "round": 1,
+        "model_calls": 2,
+        "prompt_tokens": 1077,
+        "state_messages": 5,
+        "failed_attempts": 0,
+        "gc_fired": false
+      },
+      {
+        "round": 2,
+        "model_calls": 2,
+        "prompt_tokens": 1908,
+        "state_messages": 10,
+        "failed_attempts": 0,
+        "gc_fired": false
+      },
+      {
+        "round": 3,
+        "model_calls": 2,
+        "prompt_tokens": 2447,
+        "state_messages": 14,
+        "failed_attempts": 0,
+        "gc_fired": false
+      },
+      {
+        "round": 4,
+        "model_calls": 2,
+        "prompt_tokens": 2902,
+        "state_messages": 18,
+        "failed_attempts": 0,
+        "gc_fired": false
+      },
+      {
+        "round": 5,
+        "model_calls": 2,
+        "prompt_tokens": 3829,
+        "state_messages": 23,
+        "failed_attempts": 0,
+        "gc_fired": false
+      },
+      {
+        "round": 6,
+        "model_calls": 3,
+        "prompt_tokens": 5626,
+        "state_messages": 10,
+        "failed_attempts": 0,
+        "gc_fired": true
+      },
+      {
+        "round": 7,
+        "model_calls": 2,
+        "prompt_tokens": 3411,
+        "state_messages": 14,
+        "failed_attempts": 4,
+        "gc_fired": false
+      },
+      {
+        "round": 8,
+        "model_calls": 2,
+        "prompt_tokens": 4339,
+        "state_messages": 19,
+        "failed_attempts": 2,
+        "gc_fired": false
+      },
+      {
+        "round": 9,
+        "model_calls": 2,
+        "prompt_tokens": 5132,
+        "state_messages": 23,
+        "failed_attempts": 2,
+        "gc_fired": false
+      },
+      {
+        "round": 10,
+        "model_calls": 3,
+        "prompt_tokens": 7254,
+        "state_messages": 10,
+        "failed_attempts": 2,
+        "gc_fired": true
+      },
+      {
+        "round": 11,
+        "model_calls": 2,
+        "prompt_tokens": 3819,
+        "state_messages": 14,
+        "failed_attempts": 2,
+        "gc_fired": false
+      },
+      {
+        "round": 12,
+        "model_calls": 1,
+        "prompt_tokens": 2060,
+        "state_messages": 16,
+        "failed_attempts": 1,
+        "gc_fired": false
+      }
+    ],
+    "model_attempts": [
+      {
+        "ok": true,
+        "latency": 0.56
+      },
+      {
+        "ok": true,
+        "latency": 0.79
+      },
+      {
+        "ok": true,
+        "latency": 0.75
+      },
+      {
+        "ok": true,
+        "latency": 0.89
+      },
+      {
+        "ok": true,
+        "latency": 0.38
+      },
+      {
+        "ok": true,
+        "latency": 0.59
+      },
+      {
+        "ok": true,
+        "latency": 0.62
+      },
+      {
+        "ok": true,
+        "latency": 0.76
+      },
+      {
+        "ok": true,
+        "latency": 0.86
+      },
+      {
+        "ok": true,
+        "latency": 0.57
+      },
+      {
+        "ok": true,
+        "latency": 0.56
+      },
+      {
+        "ok": true,
+        "latency": 0.56
+      },
+      {
+        "ok": false,
+        "error": "ConnectionError",
+        "latency": 0.0
+      },
+      {
+        "ok": false,
+        "error": "ConnectionError",
+        "latency": 0.0
+      },
+      {
+        "ok": false,
+        "error": "ConnectionError",
+        "latency": 0.0
+      },
+      {
+        "ok": true,
+        "latency": 0.45
+      },
+      {
+        "ok": false,
+        "error": "ConnectionError",
+        "latency": 0.0
+      },
+      {
+        "ok": true,
+        "latency": 0.81
+      },
+      {
+        "ok": false,
+        "error": "ConnectionError",
+        "latency": 0.0
+      },
+      {
+        "ok": true,
+        "latency": 0.8
+      },
+      {
+        "ok": false,
+        "error": "ConnectionError",
+        "latency": 0.0
+      },
+      {
+        "ok": true,
+        "latency": 0.72
+      },
+      {
+        "ok": false,
+        "error": "ConnectionError",
+        "latency": 0.0
+      },
+      {
+        "ok": true,
+        "latency": 0.35
+      },
+      {
+        "ok": false,
+        "error": "ConnectionError",
+        "latency": 0.0
+      },
+      {
+        "ok": true,
+        "latency": 0.65
+      },
+      {
+        "ok": false,
+        "error": "ConnectionError",
+        "latency": 0.0
+      },
+      {
+        "ok": true,
+        "latency": 0.52
+      },
+      {
+        "ok": false,
+        "error": "ConnectionError",
+        "latency": 0.0
+      },
+      {
+        "ok": true,
+        "latency": 0.71
+      },
+      {
+        "ok": false,
+        "error": "ConnectionError",
+        "latency": 0.0
+      },
+      {
+        "ok": true,
+        "latency": 0.43
+      },
+      {
+        "ok": false,
+        "error": "ConnectionError",
+        "latency": 0.0
+      },
+      {
+        "ok": true,
+        "latency": 0.6
+      },
+      {
+        "ok": false,
+        "error": "ConnectionError",
+        "latency": 0.0
+      },
+      {
+        "ok": true,
+        "latency": 1.21
+      }
+    ],
+    "state_messages_final": 16,
+    "failed_attempts_total": 13
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "sent": {
+        "system_prompt": "调用任何工具前，必须先用一句话向用户说明你要做什么。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "帮我查订单 A1001 到哪了，判断要不要转人工"
+          }
+        ],
+        "tools": [
+          {
+            "name": "get_order_status",
+            "description": "按订单号查询物流状态。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "我先查一下订单 A1001 的物流状态。",
+        "tool_calls": [
+          {
+            "name": "get_order_status",
+            "args": {
+              "order_id": "A1001"
+            },
+            "id": "call_00_ET_OPuvJM32Fo70tpWSRyS46917"
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "sent": {
+        "system_prompt": "调用任何工具前，必须先用一句话向用户说明你要做什么。",
+        "message_count": 3,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "帮我查订单 A1001 到哪了，判断要不要转人工"
+          },
+          {
+            "type": "AIMessage",
+            "content": "我先查一下订单 A1001 的物流状态。",
+            "tool_calls": [
+              {
+                "name": "get_order_status",
+                "args": {
+                  "order_id": "A1001"
+                },
+                "id": "call_00_ET_OPuvJM32Fo70tpWSRyS46917"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "订单 A1001：已发货，预计明天送达",
+            "tool_call_id": "call_00_ET_OPuvJM32Fo70tpWSRyS46917"
+          }
+        ],
+        "tools": [
+          {
+            "name": "get_order_status",
+            "description": "按订单号查询物流状态。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "**查询结果：订单 A1001 已发货，预计明天送达。**\n\n**判断：不需要转人工。**\n\n理由：\n- 物流状态正常，包裹在运输途中，并且有明确预计送达时间（明天）。\n- 目前没有出现异常情况，比如超时未更新、派送失败、破损或丢件。\n\n**建议给用户的回复：**“您的订单 A1001 已发货，预计明天送达，请留意收货。”\n\n如果后续出现以下情况，再考虑转人工：\n- 明天过后仍未送达，或物流长时间不更新；\n- 需要修改地址、拦截包裹或申请退款；\n- 用户反馈包裹破损、少件或错发。",
+        "tool_calls": []
+      }
+    }
+  ],
+  "token_usage": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 321,
+      "completion_tokens": 53,
+      "total_tokens": 374
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 397,
+      "completion_tokens": 203,
+      "total_tokens": 600
+    }
+  ]
+}

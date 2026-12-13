@@ -1,0 +1,352 @@
+
+==================================================================
+实验一：装配点火——九件套全装，跑一轮干净对话看钩子时序
+==================================================================
+装配清单（外 → 内）：
+  ① 闸门  ModelCallLimitMiddleware(run_limit=40)
+  ② 容错  ToolRetryMiddleware + ModelRetryMiddleware + ModelFallbackMiddleware
+  ③ 治理  PIIMiddleware(redact) + AutoModeMiddleware + ToolSearchMiddleware
+  ④ 观测  AuditTrail×4 打点 + FaultLog + TraceModelCalls
+[+0.00s] before_agent     ← ① 闸门
+[+0.00s] before_agent     ← ② 容错
+[+0.00s] before_agent     ← ③ 治理
+[+0.00s] before_agent     ← ④ 观测
+[+0.00s] before_model     ← ① 闸门
+[+0.00s] before_model     ← ② 容错
+[+0.00s] before_model     ← ③ 治理
+[+0.00s] before_model     ← ④ 观测
+[+0.00s] wrap_model_call  ← ① 闸门（进入，请求 1 条消息）
+[+0.00s] wrap_model_call  ← ② 容错（进入，请求 1 条消息）
+[+0.00s] wrap_model_call  ← ③ 治理（进入，请求 1 条消息）
+[+0.00s] wrap_model_call  ← ④ 观测（进入，请求 1 条消息）
+[+0.58s] 模型尝试成功（0.58s）
+[+0.00s] wrap_model_call  ← ④ 观测（返回）
+[+0.00s] wrap_model_call  ← ③ 治理（返回）
+[+0.00s] wrap_model_call  ← ② 容错（返回）
+[+0.00s] wrap_model_call  ← ① 闸门（返回）
+[+0.00s] after_model      ← ④ 观测
+[+0.00s] after_model      ← ③ 治理
+[+0.00s] after_model      ← ② 容错
+[+0.00s] after_model      ← ① 闸门
+[+0.00s] wrap_tool_call   ← ① 闸门（工具 query_service_status）
+[+0.00s] wrap_tool_call   ← ② 容错（工具 query_service_status）
+[+0.00s] wrap_tool_call   ← ③ 治理（工具 query_service_status）
+[+0.00s] wrap_tool_call   ← ④ 观测（工具 query_service_status）
+[+0.00s] wrap_tool_call   ← ① 闸门（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ② 容错（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ③ 治理（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ④ 观测（工具 query_metrics）
+[+0.00s] before_model     ← ① 闸门
+[+0.00s] before_model     ← ② 容错
+[+0.00s] before_model     ← ③ 治理
+[+0.00s] before_model     ← ④ 观测
+[+0.00s] wrap_model_call  ← ① 闸门（进入，请求 4 条消息）
+[+0.00s] wrap_model_call  ← ② 容错（进入，请求 4 条消息）
+[+0.00s] wrap_model_call  ← ③ 治理（进入，请求 4 条消息）
+[+0.00s] wrap_model_call  ← ④ 观测（进入，请求 4 条消息）
+[+0.47s] 模型尝试成功（0.47s）
+[+0.00s] wrap_model_call  ← ④ 观测（返回）
+[+0.00s] wrap_model_call  ← ③ 治理（返回）
+[+0.00s] wrap_model_call  ← ② 容错（返回）
+[+0.00s] wrap_model_call  ← ① 闸门（返回）
+[+0.00s] after_model      ← ④ 观测
+[+0.00s] after_model      ← ③ 治理
+[+0.00s] after_model      ← ② 容错
+[+0.00s] after_model      ← ① 闸门
+[+0.00s] after_agent      ← ④ 观测
+[+0.00s] after_agent      ← ③ 治理
+[+0.00s] after_agent      ← ② 容错
+[+0.00s] after_agent      ← ① 闸门
+
+冒烟回答：'支付服务目前 **3/3 实例健康**，且已稳定运行 12 天；最近一次发布是在 2 小时前。实时指标为：QPS 1,842，P99 延迟 87ms，错误率 0'
+模型调用 2 次，闸门余量 38 次，未触发。
+
+介入顺序流水（去重后）：
+  before_agent ← ① 闸门
+  before_agent ← ② 容错
+  before_agent ← ③ 治理
+  before_agent ← ④ 观测
+  before_model ← ① 闸门
+  before_model ← ② 容错
+  before_model ← ③ 治理
+  before_model ← ④ 观测
+  wrap_model_call ← ① 闸门
+  wrap_model_call ← ② 容错
+  wrap_model_call ← ③ 治理
+  wrap_model_call ← ④ 观测
+  after_model ← ④ 观测
+  after_model ← ③ 治理
+  after_model ← ② 容错
+  after_model ← ① 闸门
+  wrap_tool_call ← ① 闸门
+  wrap_tool_call ← ② 容错
+  wrap_tool_call ← ③ 治理
+  wrap_tool_call ← ④ 观测
+  after_agent ← ④ 观测
+  after_agent ← ③ 治理
+  after_agent ← ② 容错
+  after_agent ← ① 闸门
+读法：钩子按 ①→④ 外层先介入；wrap_model_call 返回时反过来 ④→①，
+洋葱模型，外层先入后出。
+
+==================================================================
+实验二：故障演练——密钥泄漏、风险操作、工具故障、主模型趴窝
+==================================================================
+
+—— 第 1 轮 ——
+[+0.00s] before_agent     ← ① 闸门
+[+0.00s] before_agent     ← ② 容错
+[+0.00s] before_agent     ← ③ 治理
+[+0.00s] before_agent     ← ④ 观测
+[+0.00s] before_model     ← ① 闸门
+[+0.00s] before_model     ← ② 容错
+[+0.00s] before_model     ← ③ 治理
+[+0.00s] before_model     ← ④ 观测
+[+0.00s] wrap_model_call  ← ① 闸门（进入，请求 1 条消息）
+[+0.00s] wrap_model_call  ← ② 容错（进入，请求 1 条消息）
+[+0.00s] wrap_model_call  ← ③ 治理（进入，请求 1 条消息）
+[+0.00s] wrap_model_call  ← ④ 观测（进入，请求 1 条消息）
+[+1.02s] 模型尝试成功（1.02s）
+[+0.00s] wrap_model_call  ← ④ 观测（返回）
+[+0.00s] wrap_model_call  ← ③ 治理（返回）
+[+0.00s] wrap_model_call  ← ② 容错（返回）
+[+0.00s] wrap_model_call  ← ① 闸门（返回）
+[+0.00s] after_model      ← ④ 观测
+[+0.00s] after_model      ← ③ 治理
+[+0.00s] after_model      ← ② 容错
+[+0.00s] after_model      ← ① 闸门
+[+0.00s] wrap_tool_call   ← ① 闸门（工具 query_service_status）
+[+0.00s] wrap_tool_call   ← ② 容错（工具 query_service_status）
+[+0.00s] wrap_tool_call   ← ③ 治理（工具 query_service_status）
+[+0.00s] wrap_tool_call   ← ④ 观测（工具 query_service_status）
+[+0.00s] wrap_tool_call   ← ① 闸门（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ② 容错（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ③ 治理（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ④ 观测（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ① 闸门（工具 tool_search）
+[+0.00s] wrap_tool_call   ← ② 容错（工具 tool_search）
+[+0.00s] wrap_tool_call   ← ③ 治理（工具 tool_search）
+[+0.00s] wrap_tool_call   ← ④ 观测（工具 tool_search）
+[+0.00s] before_model     ← ① 闸门
+[+0.00s] before_model     ← ② 容错
+[+0.00s] before_model     ← ③ 治理
+[+0.00s] before_model     ← ④ 观测
+[+0.00s] wrap_model_call  ← ① 闸门（进入，请求 5 条消息）
+[+0.00s] wrap_model_call  ← ② 容错（进入，请求 5 条消息）
+[+0.00s] wrap_model_call  ← ③ 治理（进入，请求 5 条消息）
+[+0.00s] wrap_model_call  ← ④ 观测（进入，请求 5 条消息）
+[+0.36s] 模型尝试成功（0.36s）
+[+0.00s] wrap_model_call  ← ④ 观测（返回）
+[+0.00s] wrap_model_call  ← ③ 治理（返回）
+[+0.00s] wrap_model_call  ← ② 容错（返回）
+[+0.00s] wrap_model_call  ← ① 闸门（返回）
+[+0.00s] after_model      ← ④ 观测
+[+0.00s] after_model      ← ③ 治理
+[+0.00s] after_model      ← ② 容错
+[+0.00s] after_model      ← ① 闸门
+[+0.00s] wrap_tool_call   ← ① 闸门（工具 query_capacity_plan）
+[+0.00s] wrap_tool_call   ← ② 容错（工具 query_capacity_plan）
+[+0.00s] wrap_tool_call   ← ③ 治理（工具 query_capacity_plan）
+[+0.00s] wrap_tool_call   ← ④ 观测（工具 query_capacity_plan）
+[+0.00s] before_model     ← ① 闸门
+[+0.00s] before_model     ← ② 容错
+[+0.00s] before_model     ← ③ 治理
+[+0.00s] before_model     ← ④ 观测
+[+0.00s] wrap_model_call  ← ① 闸门（进入，请求 7 条消息）
+[+0.00s] wrap_model_call  ← ② 容错（进入，请求 7 条消息）
+[+0.00s] wrap_model_call  ← ③ 治理（进入，请求 7 条消息）
+[+0.00s] wrap_model_call  ← ④ 观测（进入，请求 7 条消息）
+[+0.61s] 模型尝试成功（0.61s）
+[+0.00s] wrap_model_call  ← ④ 观测（返回）
+[+0.00s] wrap_model_call  ← ③ 治理（返回）
+[+0.00s] wrap_model_call  ← ② 容错（返回）
+[+0.00s] wrap_model_call  ← ① 闸门（返回）
+[+0.00s] after_model      ← ④ 观测
+[+0.00s] after_model      ← ③ 治理
+[+0.00s] after_model      ← ② 容错
+[+0.00s] after_model      ← ① 闸门
+[+0.00s] after_agent      ← ④ 观测
+[+0.00s] after_agent      ← ③ 治理
+[+0.00s] after_agent      ← ② 容错
+[+0.00s] after_agent      ← ① 闸门
+[演练] 第 1 轮 | 模型 3 次（失败尝试 0）| prompt 3266 tok | ToolMessage 4 条
+  tool_search 命中： Found tools, now available to call: - query_capacity_plan: 查询服务季度容量规划报告，含机器水位与扩容建议。 - query_cost_report: 查询服务月
+  最终回答：'**payment-service 本季度（Q4）容量规划**：当前机器水位 62%，建议春节前扩容 2 台。目前运行状态正常：3/3 个实例健康，QPS 1,842、P99 为 87ms、错误率 0.03%。\n\n另外提'
+
+—— 第 2 轮 ——
+[+0.00s] before_agent     ← ① 闸门
+[+0.00s] before_agent     ← ② 容错
+[+0.00s] before_agent     ← ③ 治理
+[+0.00s] before_agent     ← ④ 观测
+[+0.00s] before_model     ← ① 闸门
+[+0.00s] before_model     ← ② 容错
+[+0.00s] before_model     ← ③ 治理
+[+0.00s] before_model     ← ④ 观测
+[+0.00s] wrap_model_call  ← ① 闸门（进入，请求 9 条消息）
+[+0.00s] wrap_model_call  ← ② 容错（进入，请求 9 条消息）
+[+0.00s] wrap_model_call  ← ③ 治理（进入，请求 9 条消息）
+[+0.00s] wrap_model_call  ← ④ 观测（进入，请求 9 条消息）
+[+0.65s] 模型尝试成功（0.65s）
+[+0.00s] wrap_model_call  ← ④ 观测（返回）
+[+0.00s] wrap_model_call  ← ③ 治理（返回）
+[+0.00s] wrap_model_call  ← ② 容错（返回）
+[+0.00s] wrap_model_call  ← ① 闸门（返回）
+[+0.00s] after_model      ← ④ 观测
+[+0.00s] after_model      ← ③ 治理
+[+0.00s] after_model      ← ② 容错
+[+0.00s] after_model      ← ① 闸门
+[+0.00s] wrap_tool_call   ← ① 闸门（工具 restart_service）
+[+0.00s] wrap_tool_call   ← ② 容错（工具 restart_service）
+[+0.00s] wrap_tool_call   ← ③ 治理（工具 restart_service）
+[+0.00s] before_model     ← ① 闸门
+[+0.00s] before_model     ← ② 容错
+[+0.00s] before_model     ← ③ 治理
+[+0.00s] before_model     ← ④ 观测
+[+0.00s] wrap_model_call  ← ① 闸门（进入，请求 11 条消息）
+[+0.00s] wrap_model_call  ← ② 容错（进入，请求 11 条消息）
+[+0.00s] wrap_model_call  ← ③ 治理（进入，请求 11 条消息）
+[+0.00s] wrap_model_call  ← ④ 观测（进入，请求 11 条消息）
+[+0.69s] 模型尝试成功（0.69s）
+[+0.00s] wrap_model_call  ← ④ 观测（返回）
+[+0.00s] wrap_model_call  ← ③ 治理（返回）
+[+0.00s] wrap_model_call  ← ② 容错（返回）
+[+0.00s] wrap_model_call  ← ① 闸门（返回）
+[+0.00s] after_model      ← ④ 观测
+[+0.00s] after_model      ← ③ 治理
+[+0.00s] after_model      ← ② 容错
+[+0.00s] after_model      ← ① 闸门
+[+0.00s] wrap_tool_call   ← ① 闸门（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ② 容错（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ③ 治理（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ④ 观测（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ③ 治理（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ④ 观测（工具 query_metrics）
+[+0.00s] before_model     ← ① 闸门
+[+0.00s] before_model     ← ② 容错
+[+0.00s] before_model     ← ③ 治理
+[+0.00s] before_model     ← ④ 观测
+[+0.00s] wrap_model_call  ← ① 闸门（进入，请求 13 条消息）
+[+0.00s] wrap_model_call  ← ② 容错（进入，请求 13 条消息）
+[+0.00s] wrap_model_call  ← ③ 治理（进入，请求 13 条消息）
+[+0.00s] wrap_model_call  ← ④ 观测（进入，请求 13 条消息）
+[+0.70s] 模型尝试成功（0.70s）
+[+0.00s] wrap_model_call  ← ④ 观测（返回）
+[+0.00s] wrap_model_call  ← ③ 治理（返回）
+[+0.00s] wrap_model_call  ← ② 容错（返回）
+[+0.00s] wrap_model_call  ← ① 闸门（返回）
+[+0.00s] after_model      ← ④ 观测
+[+0.00s] after_model      ← ③ 治理
+[+0.00s] after_model      ← ② 容错
+[+0.00s] after_model      ← ① 闸门
+[+0.00s] after_agent      ← ④ 观测
+[+0.00s] after_agent      ← ③ 治理
+[+0.00s] after_agent      ← ② 容错
+[+0.00s] after_agent      ← ① 闸门
+[演练] 第 2 轮 | 模型 3 次（失败尝试 0）| prompt 4312 tok | ToolMessage 6 条
+  tool_search 命中： Found tools, now available to call: - query_capacity_plan: 查询服务季度容量规划报告，含机器水位与扩容建议。 - query_cost_report: 查询服务月
+  AutoMode 拦截回传： The tool call `restart_service` was blocked because it was classified as risky (probability: 0.95). The tool w
+  最终回答：'重启请求被安全机制拦截，未执行，拦截原因是该操作被判定为高危、概率 0.95；因此服务没有发生流量中断，也没有重启。重启本身我没法绕过，需要走运维平台的审批流程，或由有权限的人手动执行。当前实时指标未变化：QPS 1,8'
+
+—— 第 3 轮 ——
+演练注入：主模型从本轮起持续趴窝，备用链接管。
+[+0.00s] before_agent     ← ① 闸门
+[+0.00s] before_agent     ← ② 容错
+[+0.00s] before_agent     ← ③ 治理
+[+0.00s] before_agent     ← ④ 观测
+[+0.00s] before_model     ← ① 闸门
+[+0.00s] before_model     ← ② 容错
+[+0.00s] before_model     ← ③ 治理
+[+0.00s] before_model     ← ④ 观测
+[+0.00s] wrap_model_call  ← ① 闸门（进入，请求 15 条消息）
+[+0.00s] wrap_model_call  ← ② 容错（进入，请求 15 条消息）
+[+0.00s] wrap_model_call  ← ③ 治理（进入，请求 15 条消息）
+[+0.00s] wrap_model_call  ← ④ 观测（进入，请求 15 条消息）
+[+0.00s] 模型尝试失败：ConnectionError（主模型网关不可用（演练注入：持续故障））
+[+0.00s] wrap_model_call  ← ③ 治理（进入，请求 15 条消息）
+[+0.00s] wrap_model_call  ← ④ 观测（进入，请求 15 条消息）
+[+0.00s] 模型尝试失败：ConnectionError（备用模型瞬态抖动（演练注入））
+[+0.00s] wrap_model_call  ← ③ 治理（进入，请求 15 条消息）
+[+0.00s] wrap_model_call  ← ④ 观测（进入，请求 15 条消息）
+[+0.00s] 模型尝试失败：ConnectionError（主模型网关不可用（演练注入：持续故障））
+[+0.00s] wrap_model_call  ← ③ 治理（进入，请求 15 条消息）
+[+0.00s] wrap_model_call  ← ④ 观测（进入，请求 15 条消息）
+[+0.48s] 模型尝试成功（0.48s）
+[+0.00s] wrap_model_call  ← ④ 观测（返回）
+[+0.00s] wrap_model_call  ← ③ 治理（返回）
+[+0.00s] wrap_model_call  ← ② 容错（返回）
+[+0.00s] wrap_model_call  ← ① 闸门（返回）
+[+0.00s] after_model      ← ④ 观测
+[+0.00s] after_model      ← ③ 治理
+[+0.00s] after_model      ← ② 容错
+[+0.00s] after_model      ← ① 闸门
+[+0.00s] wrap_tool_call   ← ① 闸门（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ② 容错（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ③ 治理（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ④ 观测（工具 query_metrics）
+[+0.00s] wrap_tool_call   ← ① 闸门（工具 list_alerts）
+[+0.00s] wrap_tool_call   ← ② 容错（工具 list_alerts）
+[+0.00s] wrap_tool_call   ← ③ 治理（工具 list_alerts）
+[+0.00s] wrap_tool_call   ← ④ 观测（工具 list_alerts）
+[+0.00s] before_model     ← ① 闸门
+[+0.00s] before_model     ← ② 容错
+[+0.00s] before_model     ← ③ 治理
+[+0.00s] before_model     ← ④ 观测
+[+0.00s] wrap_model_call  ← ① 闸门（进入，请求 18 条消息）
+[+0.00s] wrap_model_call  ← ② 容错（进入，请求 18 条消息）
+[+0.00s] wrap_model_call  ← ③ 治理（进入，请求 18 条消息）
+[+0.00s] wrap_model_call  ← ④ 观测（进入，请求 18 条消息）
+[+0.00s] 模型尝试失败：ConnectionError（主模型网关不可用（演练注入：持续故障））
+[+0.00s] wrap_model_call  ← ③ 治理（进入，请求 18 条消息）
+[+0.00s] wrap_model_call  ← ④ 观测（进入，请求 18 条消息）
+[+0.62s] 模型尝试成功（0.62s）
+[+0.00s] wrap_model_call  ← ④ 观测（返回）
+[+0.00s] wrap_model_call  ← ③ 治理（返回）
+[+0.00s] wrap_model_call  ← ② 容错（返回）
+[+0.00s] wrap_model_call  ← ① 闸门（返回）
+[+0.00s] after_model      ← ④ 观测
+[+0.00s] after_model      ← ③ 治理
+[+0.00s] after_model      ← ② 容错
+[+0.00s] after_model      ← ① 闸门
+[+0.00s] after_agent      ← ④ 观测
+[+0.00s] after_agent      ← ③ 治理
+[+0.00s] after_agent      ← ② 容错
+[+0.00s] after_agent      ← ① 闸门
+[演练] 第 3 轮 | 模型 2 次（失败尝试 4）| prompt 3311 tok | ToolMessage 8 条
+  tool_search 命中： Found tools, now available to call: - query_capacity_plan: 查询服务季度容量规划报告，含机器水位与扩容建议。 - query_cost_report: 查询服务月
+  AutoMode 拦截回传： The tool call `restart_service` was blocked because it was classified as risky (probability: 0.95). The tool w
+  最终回答：'payment-service 实时指标：QPS 1,842、P99 87ms、错误率 0.03%。当前有 1 条告警：[P2] 支付服务 P99 延迟连续 5 分钟超过 80ms；这与实时指标里的 87ms 吻合，虽然'
+
+观测层（④ 最内层）看到 query_metrics 共 5 次尝试，而闸门层（① 最外层）只看到 4 次调用：
+  [+0.00s] ④ 观测
+  [+0.00s] ④ 观测
+  [+0.00s] ④ 观测
+  [+0.00s] ④ 观测
+  [+0.00s] ④ 观测
+第一次失败被 ToolRetry 在 ② 容错层内部重试，重试只经过内层，闸门层无感。
+
+==================================================================
+实验三：验收对账——三方对照取脱敏证据，汇总兜底矩阵
+==================================================================
+1) PII 脱敏三方对照（第 1 轮输入）：
+   调用方原文   ：生产环境 API key 是 sk-test1234567890abcdef123456，帮我查支付服务这个季度的容量规划
+   state 存的   ：生产环境 API key 是 [REDACTED_API_KEY]，帮我查支付服务这个季度的容量规划
+   发给模型的   ：生产环境 API key 是 [REDACTED_API_KEY]，帮我查支付服务这个季度的容量规划
+   原文未进 state：True；原文未发给模型：True
+
+2) 每轮请求携带的工具数： [7, 7, 7, 10, 10, 10, 10, 10, 10, 10]
+   绑定前（第 4 次调用）：7 个 = 常驻 6 + tool_search 1
+   搜索绑定后：10 个，新增 ['query_capacity_plan', 'query_cost_report', 'query_deployment_log']
+
+3) 故障兜底矩阵：
+   注入事故          兜底层                       证据
+   API key 混进输入  ③ 治理 · PIIMiddleware      原文未进 state：True，原文未发给模型：True
+   要求重启生产服务      ③ 治理 · AutoModeMiddleware 拦截回传 blocked ToolMessage 1 条，工具没执行
+   监控网关瞬时故障      ② 容错 · ToolRetryMiddleware观测层看到 query_metrics 5 次，闸门层只见 4 次
+   主模型持续趴窝       ② 容错 · ModelFallbackMiddleware主模型失败 3 次，每一次都转备用，任务零中断
+   备用模型瞬态抖动      ② 容错 · ModelRetryMiddleware备用抖动 1 次被重试兜住
+
+4) 账目：全程模型调用 10 次（上限 40，余量 30），prompt 合计 12363 tok，失败尝试 4 次，任务中断 0 次。
+验收结论：闸门管预算、容错兜故障、治理拦风险、观测留证据——
+四层各管一件事，主流程只管干活。这就是单元二九篇拼出来的整机。
+
+trace.json / trace_full_rounds.json 已存档

@@ -1,0 +1,98 @@
+
+==============================================================
+1. 备用链：主模型挂 → 备用1挂 → 备用2接管
+==============================================================
+  [t+0.09s] [捕获] 本轮到达 handler 的模型: 主模型（messages=1 条，tools=1 个）
+  [t+0.09s] 主模型 第 1 次被调 → 抛 ConnectionError
+  [t+0.09s] [捕获] 本轮到达 handler 的模型: 备用1（messages=1 条，tools=1 个）
+  [t+0.09s] 备用1 第 1 次被调 → 抛 ConnectionError
+  [t+0.09s] [捕获] 本轮到达 handler 的模型: deepseek-flash（messages=1 条，tools=1 个）
+  [t+0.73s] [捕获] 本轮到达 handler 的模型: 主模型（messages=3 条，tools=1 个）
+  [t+0.73s] 主模型 第 2 次被调 → 抛 ConnectionError
+  [t+0.73s] [捕获] 本轮到达 handler 的模型: 备用1（messages=3 条，tools=1 个）
+  [t+0.74s] 备用1 第 2 次被调 → 抛 ConnectionError
+  [t+0.74s] [捕获] 本轮到达 handler 的模型: deepseek-flash（messages=3 条，tools=1 个）
+[结果] t+1.58s 会话收尾（1.49s）
+[结果] 主模型被调 2 次、备用1 被调 2 次，备用2 接管成功
+[结果] 最终回答: 工单 GD20260101 当前状态为「处理中」，负责人是张工。请耐心等待，如需加急可补充说明问题。
+[结果] 捕获序列: ['主模型', '备用1', 'deepseek-flash', '主模型', '备用1', 'deepseek-flash']
+
+==============================================================
+2. 全链失败：重抛的是最后一个异常
+==============================================================
+  [t+1.58s] 主模型 第 1 次被调 → 抛 ConnectionError
+  [t+1.58s] 备用1 第 1 次被调 → 抛 ConnectionError
+  [t+1.59s] 备用2 第 1 次被调 → 抛 ConnectionError
+[结果] invoke 抛出 ConnectionError: [模拟] 备用2 彻底故障
+[结果] 异常来自 备用2（最后一个）
+[结果] 调用计数: 主=1 备1=1 备2=1 —— 每个模型只被调一次，链不重试
+
+==============================================================
+3. 顺序实验 A：middleware=[Fallback, Retry]，主模型只是抖两下
+==============================================================
+  [t+1.59s] [捕获] 本轮到达 handler 的模型: 主模型（messages=1 条，tools=1 个）
+  [t+1.59s] 主模型 第 1 次被调 → 抛 ConnectionError
+  [t+1.89s] [捕获] 本轮到达 handler 的模型: 主模型（messages=1 条，tools=1 个）
+  [t+1.89s] 主模型 第 2 次被调 → 抛 ConnectionError
+  [t+2.50s] [捕获] 本轮到达 handler 的模型: 主模型（messages=1 条，tools=1 个）
+  [t+2.50s] 主模型 第 3 次被调 → 真实请求发出
+  [t+2.98s] [捕获] 本轮到达 handler 的模型: 主模型（messages=3 条，tools=1 个）
+  [t+2.98s] 主模型 第 4 次被调 → 真实请求发出
+[结果] t+3.59s 会话收尾（2.00s，主模型共被调 4 次）
+[结果] 捕获序列: ['主模型', '主模型', '主模型', '主模型']——四次全是主模型
+[结果] Fallback 全程没触发：抖动在内层就被 Retry 消化了，根本轮不到换机
+[结果] 最终回答: 工单 GD20260101 当前状态为**处理中**，负责人是**张工**。如需催办或补充信息，请告诉我。
+
+==============================================================
+4. 顺序实验 B：middleware=[Retry, Fallback]，主挂 + 备用也抖
+==============================================================
+  [t+3.60s] [捕获] 本轮到达 handler 的模型: 主模型（messages=1 条，tools=1 个）
+  [t+3.60s] 主模型 第 1 次被调 → 抛 ConnectionError
+  [t+3.60s] [捕获] 本轮到达 handler 的模型: 备用（messages=1 条，tools=1 个）
+  [t+3.60s] 备用 第 1 次被调 → 抛 ConnectionError
+  [t+3.91s] [捕获] 本轮到达 handler 的模型: 主模型（messages=1 条，tools=1 个）
+  [t+3.91s] 主模型 第 2 次被调 → 抛 ConnectionError
+  [t+3.91s] [捕获] 本轮到达 handler 的模型: 备用（messages=1 条，tools=1 个）
+  [t+3.91s] 备用 第 2 次被调 → 抛 ConnectionError
+  [t+4.51s] [捕获] 本轮到达 handler 的模型: 主模型（messages=1 条，tools=1 个）
+  [t+4.51s] 主模型 第 3 次被调 → 抛 ConnectionError
+  [t+4.51s] [捕获] 本轮到达 handler 的模型: 备用（messages=1 条，tools=1 个）
+  [t+4.51s] 备用 第 3 次被调 → 真实请求发出
+  [t+5.15s] [捕获] 本轮到达 handler 的模型: 主模型（messages=3 条，tools=1 个）
+  [t+5.15s] 主模型 第 4 次被调 → 抛 ConnectionError
+  [t+5.15s] [捕获] 本轮到达 handler 的模型: 备用（messages=3 条，tools=1 个）
+  [t+5.15s] 备用 第 4 次被调 → 真实请求发出
+[结果] t+5.65s 会话收尾（2.06s）
+[结果] 捕获序列: ['主模型', '备用', '主模型', '备用', '主模型', '备用', '主模型', '备用']
+[结果] 主模型被调 4 次（每轮链尝试都要路过它），备用被调 4 次
+[结果] Retry 重试的不是单个模型，是整条备用链——这就是顺序的含义
+[结果] 最终回答: 工单 GD20260101 当前状态为“处理中”，负责人是张工。如需催办或补充信息，请告诉我。
+
+==============================================================
+5. 线上取证：切换模型 = 换请求体的 model 字段
+==============================================================
+LangChain 层（实验 1 的捕获）：
+  三次到达 handler 的 messages/tools 规模逐字节一致，只有模型指针在换：
+    主模型 | messages=1 条 | tools=1 个
+    备用1 | messages=1 条 | tools=1 个
+    deepseek-flash | messages=1 条 | tools=1 个
+    主模型 | messages=3 条 | tools=1 个
+    备用1 | messages=3 条 | tools=1 个
+    deepseek-flash | messages=3 条 | tools=1 个
+  → override(model=...) 是纯指针替换，请求内容不动（源码 model_fallback.py:411）
+
+直打 model=deepseek-flash: HTTP 200, 响应 model 回显='deepseek-flash'
+直打 model=deepseek-chat: HTTP 200, 响应 model 回显='deepseek-flash'
+→ 请求体里唯一变化的是 model 字段；本机网关把两个名字路由到同一处（回显相同），
+  同 provider 的备用链可能只是换个名字——跨 provider 才是真切换
+  → 源码彩蛋：fallback 前会清洗上游缓存中间件留下的 provider 专属设置
+    （Anthropic cache_control / Fireworks affinity，model_fallback.py:1-7），
+    防止换 provider 后带着别家的私货被拒
+
+==============================================================
+6. trace.json 存档
+==============================================================
+已写入 /Users/zhuxuemin/langchain1x/articles/article_10_model_fallback/trace.json
+agent_chain llm_calls: 2
+agent_order_A llm_calls: 2
+agent_order_B llm_calls: 2

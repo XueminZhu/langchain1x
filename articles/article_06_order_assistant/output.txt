@@ -1,0 +1,225 @@
+
+==============================================================
+1. 组装：三样东西，各来自前面某一篇
+==============================================================
+组件清单：
+  - 工具 get_order_status        <- 01/02 篇（注册、绑定、被认出来）
+  - 契约 OrderReply + ToolStrategy <- 03 篇（格式锁在绑定层）
+  - 块结构 content_blocks        <- 04 篇（流里到达的就是那些块）
+  - 三个 stream_mode             <- 05 篇（token / 节点 / 业务进度）
+
+==============================================================
+2. 完整会话：三个流一起订阅，前端这样消费
+==============================================================
+0.45s [流·messages] 正文: '我先'
+0.45s [流·messages] 正文: '查询'
+0.45s [流·messages] 正文: '订单'
+0.45s [流·messages] 正文: ' A'
+0.45s [流·messages] 正文: '100'
+0.45s [流·messages] 正文: '1'
+0.45s [流·messages] 正文: ' '
+0.45s [流·messages] 正文: '的'
+0.45s [流·messages] 正文: '物流'
+0.45s [流·messages] 正文: '状态'
+0.45s [流·messages] 正文: '，'
+0.45s [流·messages] 正文: '再'
+0.45s [流·messages] 正文: '判断'
+0.45s [流·messages] 正文: '是否需要'
+0.45s [流·messages] 正文: '转'
+0.45s [流·messages] 正文: '人工'
+0.45s [流·messages] 正文: '。'
+0.46s [流·messages] 工具参数分片: '{"'
+0.46s [流·messages] 工具参数分片: 'order'
+0.46s [流·messages] 工具参数分片: '_id'
+0.46s [流·messages] 工具参数分片: '"'
+0.46s [流·messages] 工具参数分片: ': "'
+0.46s [流·messages] 工具参数分片: 'A'
+0.47s [流·messages] 工具参数分片: '100'
+0.47s [流·messages] 工具参数分片: '1'
+0.47s [流·messages] 工具参数分片: '"'
+0.49s [流·messages] 工具参数分片: '}'
+0.49s [流·updates ] 节点完成: model
+0.50s [流·custom  ] 进度: {'progress': '已收到查询请求 A1001'}
+0.91s [流·custom  ] 进度: {'progress': '物流网关已返回'}
+0.91s [流·updates ] 节点完成: tools
+1.45s [流·messages] 正文: '物流'
+1.46s [流·messages] 正文: '状态'
+1.46s [流·messages] 正文: '已'
+1.47s [流·messages] 正文: '查到'
+1.47s [流·messages] 正文: '：'
+1.47s [流·messages] 正文: '订单'
+1.48s [流·messages] 正文: ' A'
+1.49s [流·messages] 正文: '100'
+1.49s [流·messages] 正文: '1'
+1.49s [流·messages] 正文: ' '
+1.49s [流·messages] 正文: '已'
+1.49s [流·messages] 正文: '发货'
+1.49s [流·messages] 正文: '，'
+1.50s [流·messages] 正文: '预计'
+1.50s [流·messages] 正文: '明天'
+1.50s [流·messages] 正文: '送达'
+1.50s [流·messages] 正文: '，'
+1.50s [流·messages] 正文: '属于'
+1.51s [流·messages] 正文: '正常'
+1.51s [流·messages] 正文: '在'
+1.52s [流·messages] 正文: '途'
+1.52s [流·messages] 正文: '，'
+1.52s [流·messages] 正文: '无需'
+1.52s [流·messages] 正文: '转'
+1.53s [流·messages] 正文: '人工'
+1.53s [流·messages] 正文: '。'
+1.53s [流·messages] 正文: '我'
+1.53s [流·messages] 正文: '这就'
+1.54s [流·messages] 正文: '把'
+1.54s [流·messages] 正文: '结果'
+1.55s [流·messages] 正文: '写入'
+1.55s [流·messages] 正文: '记录'
+1.56s [流·messages] 正文: '。'
+1.59s [流·messages] 工具参数分片: '{"'
+1.61s [流·messages] 工具参数分片: 'order'
+1.61s [流·messages] 工具参数分片: '_id'
+1.61s [流·messages] 工具参数分片: '"'
+1.61s [流·messages] 工具参数分片: ': "'
+1.61s [流·messages] 工具参数分片: 'A'
+1.61s [流·messages] 工具参数分片: '100'
+1.61s [流·messages] 工具参数分片: '1'
+1.61s [流·messages] 工具参数分片: '"'
+1.63s [流·messages] 工具参数分片: ', "'
+1.63s [流·messages] 工具参数分片: 'status'
+1.63s [流·messages] 工具参数分片: '"'
+1.64s [流·messages] 工具参数分片: ': "'
+1.64s [流·messages] 工具参数分片: '已'
+1.64s [流·messages] 工具参数分片: '发货'
+1.64s [流·messages] 工具参数分片: '"'
+1.66s [流·messages] 工具参数分片: ', "'
+1.66s [流·messages] 工具参数分片: 'need'
+1.66s [流·messages] 工具参数分片: '_h'
+1.66s [流·messages] 工具参数分片: 'uman'
+1.66s [流·messages] 工具参数分片: '"'
+1.67s [流·messages] 工具参数分片: ': '
+1.67s [流·messages] 工具参数分片: 'false'
+1.68s [流·messages] 工具参数分片: ', "'
+1.69s [流·messages] 工具参数分片: 'remark'
+1.69s [流·messages] 工具参数分片: '"'
+1.69s [流·messages] 工具参数分片: ': "'
+1.70s [流·messages] 工具参数分片: '已'
+1.70s [流·messages] 工具参数分片: '发货'
+1.70s [流·messages] 工具参数分片: '，'
+1.70s [流·messages] 工具参数分片: '预计'
+1.70s [流·messages] 工具参数分片: '明天'
+1.72s [流·messages] 工具参数分片: '送达'
+1.72s [流·messages] 工具参数分片: '，'
+1.72s [流·messages] 工具参数分片: '运输'
+1.72s [流·messages] 工具参数分片: '正常'
+1.72s [流·messages] 工具参数分片: '无需'
+1.73s [流·messages] 工具参数分片: '转'
+1.73s [流·messages] 工具参数分片: '人工'
+1.73s [流·messages] 工具参数分片: '"'
+1.74s [流·messages] 工具参数分片: '}'
+1.83s [流·messages] 契约回执: "Returning structured response: order_id='A1001' status='已发货'"…
+1.83s [流·updates ] 节点完成: model
+
+==============================================================
+3. 会话结束：前端各面板的内容与契约落库
+==============================================================
+总耗时 1.83s，四个流全部消费完毕。
+
+--- 打字机正文（messages·text 块拼接，已滤掉契约回执）---
+我先查询订单 A1001 的物流状态，再判断是否需要转人工。物流状态已查到：订单 A1001 已发货，预计明天送达，属于正常在途，无需转人工。我这就把结果写入记录。
+
+--- 契约回执（04 篇那条 Returning structured response）---
+Returning structured response: order_id='A1001' status='已发货' need_human=False remark='已发货，预计明天送达，运输正
+
+--- 执行轨迹（updates 节点序列）---
+model -> tools -> model
+
+--- 进度条（custom 事件）---
+  {'progress': '已收到查询请求 A1001'}
+  {'progress': '物流网关已返回'}
+
+--- 工具参数分片拼接（tool_call_chunks）---
+{"order_id": "A1001"}{"order_id": "A1001", "status": "已发货", "need_human": false, "remark": "已发货，预计明天送达，运输正常无需转人工"}
+
+--- 契约落库（structured_response，03 篇的 OrderReply）---
+类型: OrderReply
+order_id=A1001  status='已发货'  need_human=False
+remark: 已发货，预计明天送达，运输正常无需转人工
+
+>>> 下游分支直接写：
+    status == '已发货' -> 正常物流分支；need_human=False -> 不转人工
+>>> 落库不用正则抠字段：类型、枚举都是契约保证的。
+
+==============================================================
+4. 全链路复盘：一次请求从输入到流式输出
+==============================================================
+用户输入 "查订单 A1001 到哪了，判断要不要转人工"
+  │
+  ├─ ① create_agent 把消息组装好（system_prompt + HumanMessage）
+  ├─ ② model 节点请求大模型 —— text + tool_call 分片流式到达（05 篇）
+  │      前端：打字机开始走，工具参数按 index 逐片拼
+  ├─ ③ tools 节点执行 get_order_status —— custom 进度事件到达（05 篇）
+  │      前端：进度条从"转圈"变"已联系网关"
+  ├─ ④ model 节点总结 —— updates 报节点完成（05 篇）
+  ├─ ⑤ 契约轮：模型调用 OrderReply 答题工具 —— 参数分片拼出 JSON（03 篇）
+  │      框架截下调用，解析成 OrderReply 实例（04 篇：ToolMessage 回执）
+  └─ ⑥ values 末态：structured_response 就绪 —— 下游按契约落库
+
+一层没多的：01/02 管工具认得出来，03 管结果形状，04 管块在消息哪块，
+05 管这些块什么时候到。单元一五篇正好是一张图。
+
+==============================================================
+5. 方法论与单元收官
+==============================================================
+把单元一收成一条装配线：
+  工具契约（01/02）让模型会用你的函数；
+  回答契约（03）让结果有固定形状；
+  块结构（04）让程序拿到全量动作；
+  token 流（05）让用户第一时间看到进展；
+  本篇把它们拧成一个能上线的订单助手。
+
+三个值得带走的经验：
+  1. 前端订阅要分层：正文、轨迹、进度三个流各管一层，别用一个
+     stream_mode 硬扛所有展示需求；
+  2. 契约轮也走流：OrderReply 的参数照样一片片到，前端识别 name
+     是契约类名的 tool_call_chunks，就能在结构化应答时也画进度；
+  3. values 末态拿结构化结果：stream 里最后取一次 state，
+     structured_response 就在里面，不必再 invoke 一遍。
+
+生产场景：这就是一个客服工单系统 agent 的骨架——落库字段由契约
+保证、报表口径由枚举保证、慢工具有进度、前端有打字机。下一单元
+讲 1.x 真正的精华：middleware。同一个 agent 循环里，七个钩子按什么
+顺序跑、怎么改写一次请求，从 07 篇开始。
+============================================================
+第06篇 trace：订单助手完整会话
+============================================================
+
+--- 第 1 轮：发往大模型 ---
+  system_prompt: '调用任何工具前，先用一句话告诉用户你要做什么。'
+  可用工具: ['get_order_status']
+  消息数: 1
+    [0] HumanMessage: '查订单 A1001 到哪了，判断要不要转人工'
+  --- 大模型返回 ---
+    content: '我先查询订单 A1001 的物流状态，再判断是否需要转人工。'
+    tool_calls: [{'name': 'get_order_status', 'args': {'order_id': 'A1001'}, 'id': 'call_00_ET_cbR3zO9PnQnAVV4oE19E1998'}]
+
+--- 第 2 轮：发往大模型 ---
+  system_prompt: '调用任何工具前，先用一句话告诉用户你要做什么。'
+  可用工具: ['get_order_status']
+  消息数: 3
+    [0] HumanMessage: '查订单 A1001 到哪了，判断要不要转人工'
+    [1] AIMessage: '我先查询订单 A1001 的物流状态，再判断是否需要转人工。'  -> 请求调用 ['get_order_status']
+    [2] ToolMessage: '订单 A1001：已发货，预计明天送达'  [回应 call_00_ET_c...]
+  --- 大模型返回 ---
+    content: "Returning structured response: order_id='A1001' status='已发货' need_human=False re"
+    tool_calls: []
+
+  --- token 用量（BaseTracer 官方 trace 通道）---
+    第 1 次: prompt=None completion=None total=None
+    第 2 次: prompt=None completion=None total=None
+    合计: prompt=0 completion=0 total=0
+
+============================================================
+共 2 轮交互
+============================================================
+
+trace 已存档: trace.json

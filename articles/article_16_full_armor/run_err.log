@@ -1,0 +1,2 @@
+/Users/zhuxuemin/langchain1x/articles/article_16_full_armor/main.py:336: LangChainBetaWarning: The middleware `ToolSearchMiddleware` is in beta. It is actively being worked on, so the API may change.
+  ToolSearchMiddleware(searchable_tools=SEARCHABLE, retriever=BigramRetriever()),

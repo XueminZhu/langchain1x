@@ -1,0 +1,930 @@
+{
+  "exp1_full": {
+    "profile": [
+      {
+        "round": 1,
+        "line": "这个月工资到手 12000 元",
+        "state_messages": 2,
+        "sent_messages": 1,
+        "prompt_tokens": 93,
+        "completion_tokens": 42
+      },
+      {
+        "round": 2,
+        "line": "房租交了 3500",
+        "state_messages": 4,
+        "sent_messages": 3,
+        "prompt_tokens": 115,
+        "completion_tokens": 33
+      },
+      {
+        "round": 3,
+        "line": "中午吃饭 45",
+        "state_messages": 6,
+        "sent_messages": 5,
+        "prompt_tokens": 136,
+        "completion_tokens": 22
+      },
+      {
+        "round": 4,
+        "line": "打车 28",
+        "state_messages": 8,
+        "sent_messages": 7,
+        "prompt_tokens": 155,
+        "completion_tokens": 68
+      },
+      {
+        "round": 5,
+        "line": "买菜 120",
+        "state_messages": 10,
+        "sent_messages": 9,
+        "prompt_tokens": 174,
+        "completion_tokens": 80
+      },
+      {
+        "round": 6,
+        "line": "充了 100 话费",
+        "state_messages": 12,
+        "sent_messages": 11,
+        "prompt_tokens": 197,
+        "completion_tokens": 84
+      },
+      {
+        "round": 7,
+        "line": "朋友还我 500",
+        "state_messages": 14,
+        "sent_messages": 13,
+        "prompt_tokens": 218,
+        "completion_tokens": 150
+      },
+      {
+        "round": 8,
+        "line": "那我这个月结余是多少",
+        "state_messages": 16,
+        "sent_messages": 15,
+        "prompt_tokens": 240,
+        "completion_tokens": 71
+      }
+    ],
+    "total_prompt": 1328,
+    "final_state_count": 16,
+    "sent_messages_per_round": [
+      1,
+      3,
+      5,
+      7,
+      9,
+      11,
+      13,
+      15
+    ]
+  },
+  "exp2_thread_isolation": {
+    "old_thread_messages": 16,
+    "new_thread_messages": 2,
+    "old_answer": "收入合计 12500 元、支出合计 3793 元、结余 8707 元。",
+    "new_answer": "你还没报过任何收入或支出，目前收入合计 0、支出合计 0、结余 0。"
+  },
+  "exp3_trim": {
+    "keep": 5,
+    "trim_events": [
+      {
+        "before": 7,
+        "after": 5
+      },
+      {
+        "before": 9,
+        "after": 5
+      },
+      {
+        "before": 11,
+        "after": 5
+      },
+      {
+        "before": 13,
+        "after": 5
+      },
+      {
+        "before": 15,
+        "after": 5
+      }
+    ],
+    "profile": [
+      {
+        "round": 1,
+        "state_messages": 2,
+        "sent_messages": 1,
+        "prompt_tokens": 93
+      },
+      {
+        "round": 2,
+        "state_messages": 4,
+        "sent_messages": 3,
+        "prompt_tokens": 116
+      },
+      {
+        "round": 3,
+        "state_messages": 6,
+        "sent_messages": 5,
+        "prompt_tokens": 138
+      },
+      {
+        "round": 4,
+        "state_messages": 8,
+        "sent_messages": 5,
+        "prompt_tokens": 135
+      },
+      {
+        "round": 5,
+        "state_messages": 10,
+        "sent_messages": 5,
+        "prompt_tokens": 133
+      },
+      {
+        "round": 6,
+        "state_messages": 12,
+        "sent_messages": 5,
+        "prompt_tokens": 137
+      },
+      {
+        "round": 7,
+        "state_messages": 14,
+        "sent_messages": 5,
+        "prompt_tokens": 140
+      },
+      {
+        "round": 8,
+        "state_messages": 16,
+        "sent_messages": 5,
+        "prompt_tokens": 140
+      }
+    ],
+    "total_prompt": 1032,
+    "full_total_prompt": 1328,
+    "full_answer": "收入合计 12500 元、支出合计 3793 元、结余 8707 元。",
+    "trim_answer": "更正一下：您没报过支出，之前那句“话费支出 100 元”是我记错了，已撤掉——本月收入合计 12500 元、支出合计 0 元、结余 12500 元。"
+  },
+  "trace_full": {
+    "exp1_rounds": [
+      {
+        "round": 1,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 1,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "好的，收入 12000 元，已记下。",
+          "tool_calls": []
+        }
+      },
+      {
+        "round": 2,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 3,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，收入 12000 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "房租交了 3500"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "好的，支出 3500 元，已记下。",
+          "tool_calls": []
+        }
+      },
+      {
+        "round": 3,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 5,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，收入 12000 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "房租交了 3500"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 3500 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "中午吃饭 45"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "好的，支出 45 元，已记下。",
+          "tool_calls": []
+        }
+      },
+      {
+        "round": 4,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 7,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，收入 12000 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "房租交了 3500"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 3500 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "中午吃饭 45"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 45 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "打车 28"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "好的，支出 28 元，已记下。",
+          "tool_calls": []
+        }
+      },
+      {
+        "round": 5,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 9,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，收入 12000 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "房租交了 3500"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 3500 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "中午吃饭 45"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 45 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "打车 28"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 28 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "买菜 120"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "好的，支出 120 元，已记下。",
+          "tool_calls": []
+        }
+      },
+      {
+        "round": 6,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 11,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，收入 12000 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "房租交了 3500"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 3500 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "中午吃饭 45"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 45 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "打车 28"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 28 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "买菜 120"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 120 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "充了 100 话费"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "好的，支出 100 元，已记下。",
+          "tool_calls": []
+        }
+      },
+      {
+        "round": 7,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 13,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，收入 12000 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "房租交了 3500"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 3500 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "中午吃饭 45"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 45 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "打车 28"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 28 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "买菜 120"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 120 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "充了 100 话费"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 100 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "朋友还我 500"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "好的，收入 500 元，已记下。",
+          "tool_calls": []
+        }
+      },
+      {
+        "round": 8,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 15,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，收入 12000 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "房租交了 3500"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 3500 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "中午吃饭 45"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 45 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "打车 28"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 28 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "买菜 120"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 120 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "充了 100 话费"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，支出 100 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "朋友还我 500"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，收入 500 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "那我这个月结余是多少"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "收入合计 12500 元、支出合计 3793 元、结余 8707 元。",
+          "tool_calls": []
+        }
+      },
+      {
+        "round": 9,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 1,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "那我这个月结余是多少"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "你还没报过任何收入或支出，目前收入合计 0、支出合计 0、结余 0。",
+          "tool_calls": []
+        }
+      }
+    ],
+    "exp3_rounds": [
+      {
+        "round": 1,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 1,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "好的，工资收入 12000 元，已记下。",
+          "tool_calls": []
+        }
+      },
+      {
+        "round": 2,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 3,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，工资收入 12000 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "房租交了 3500"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "好的，房租支出 3500 元，已记下。",
+          "tool_calls": []
+        }
+      },
+      {
+        "round": 3,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 5,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，工资收入 12000 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "房租交了 3500"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，房租支出 3500 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "中午吃饭 45"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "好的，午饭支出 45 元，已记下。",
+          "tool_calls": []
+        }
+      },
+      {
+        "round": 4,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 5,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，房租支出 3500 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "中午吃饭 45"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，午饭支出 45 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "打车 28"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "好的，打车支出 28 元，已记下。",
+          "tool_calls": []
+        }
+      },
+      {
+        "round": 5,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 5,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，午饭支出 45 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "打车 28"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，打车支出 28 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "买菜 120"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "好的，买菜支出 120 元，已记下。",
+          "tool_calls": []
+        }
+      },
+      {
+        "round": 6,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 5,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，打车支出 28 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "买菜 120"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，买菜支出 120 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "充了 100 话费"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "好的，话费支出 100 元，已记下。",
+          "tool_calls": []
+        }
+      },
+      {
+        "round": 7,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 5,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，买菜支出 120 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "充了 100 话费"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，话费支出 100 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "朋友还我 500"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "好的，朋友还款收入 500 元，已记下。",
+          "tool_calls": []
+        }
+      },
+      {
+        "round": 8,
+        "sent": {
+          "system_prompt": "你是记账助手。用户会一笔笔报收入和支出，你要在心里记账。最后用户问结余时，用一句话报出『收入合计 X、支出合计 Y、结余 Z』。平时每次只回一句简短确认，不要复述历史。",
+          "message_count": 5,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "这个月工资到手 12000 元"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，话费支出 100 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "朋友还我 500"
+            },
+            {
+              "type": "AIMessage",
+              "content": "好的，朋友还款收入 500 元，已记下。"
+            },
+            {
+              "type": "HumanMessage",
+              "content": "那我这个月结余是多少"
+            }
+          ],
+          "tools": [],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "更正一下：您没报过支出，之前那句“话费支出 100 元”是我记错了，已撤掉——本月收入合计 12500 元、支出合计 0 元、结余 12500 元。",
+          "tool_calls": []
+        }
+      }
+    ],
+    "exp1_tokens": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 93,
+        "completion_tokens": 42,
+        "total_tokens": 135
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 115,
+        "completion_tokens": 33,
+        "total_tokens": 148
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 136,
+        "completion_tokens": 22,
+        "total_tokens": 158
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 155,
+        "completion_tokens": 68,
+        "total_tokens": 223
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 174,
+        "completion_tokens": 80,
+        "total_tokens": 254
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 197,
+        "completion_tokens": 84,
+        "total_tokens": 281
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 218,
+        "completion_tokens": 150,
+        "total_tokens": 368
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 240,
+        "completion_tokens": 71,
+        "total_tokens": 311
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 90,
+        "completion_tokens": 52,
+        "total_tokens": 142
+      }
+    ],
+    "exp3_tokens": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 93,
+        "completion_tokens": 89,
+        "total_tokens": 182
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 116,
+        "completion_tokens": 58,
+        "total_tokens": 174
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 138,
+        "completion_tokens": 22,
+        "total_tokens": 160
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 135,
+        "completion_tokens": 328,
+        "total_tokens": 463
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 133,
+        "completion_tokens": 245,
+        "total_tokens": 378
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 137,
+        "completion_tokens": 217,
+        "total_tokens": 354
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 140,
+        "completion_tokens": 117,
+        "total_tokens": 257
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 140,
+        "completion_tokens": 258,
+        "total_tokens": 398
+      }
+    ]
+  }
+}

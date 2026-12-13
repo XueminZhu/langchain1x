@@ -1,0 +1,50 @@
+
+====================================================================
+实验一：只有 checkpointer 时，换个 thread 就不记得了
+====================================================================
+同一 thread（chat-A）问：pay-service 用 TypeScript，包管理器是 pnpm（测试用 vitest）。这是本对话里的记忆，未写入持久存储。
+换个 thread（chat-B）问：我这边没有 pay-service 的长期记忆记录，当前这轮也没有可用的工具去读写记忆，所以查不到它的语言和包管理器。
+
+你告诉我一下（比如 Go + go mod、TypeScript + pnpm），我记下来以后按项目名直接读。
+checkpointer 把记忆锁在 thread 里：A 记得、B 断片。
+
+====================================================================
+实验二：InMemoryStore 跨 thread——写入和读取不在同一个 thread
+====================================================================
+写入 thread 回答：已存入 pay-service 的 prefs：TypeScript、pnpm、vitest 三条偏好。之后要查这个项目的偏好，我就按 pay-service + prefs 读取。
+全新 thread（brand-new-thread）读回：pay-service 的 prefs 记为：语言/运行时 TypeScript、包管理器 pnpm、测试框架 vitest。需要我再补充或修改某条吗？
+直接读 Store ('memory', 'pay-service', 'prefs')：3 条 → ['语言/运行时使用 TypeScript', '包管理器使用 pnpm', '测试框架使用 vitest']
+写入用 write-thread、读取用 brand-new-thread，两个 thread 毫无关系，照样读到——这就是 Store 和 checkpointer 的根本差别。
+
+====================================================================
+实验三：namespace 隔离——pay-service 存的，data-platform 读不到
+====================================================================
+读 data-platform：data-platform 的 prefs 目前是空的，没有任何已存偏好。需要我把某项偏好记进去吗？
+
+Store 里所有 namespace：[('memory', 'pay-service', 'prefs')]
+  ('memory', 'pay-service', 'prefs'): 3 条 → ['语言/运行时使用 TypeScript', '包管理器使用 pnpm', '测试框架使用 vitest']
+
+直接读 data-platform 的 namespace ('memory', 'data-platform', 'prefs')：0 条
+不串项目靠的是 namespace 这个三元组，不是模型自己分得清——它连一条 data-platform 的记录都没拿到。
+
+====================================================================
+实验四：三段式 namespace 的前缀搜索
+====================================================================
+search(('memory',))          → 5 条：
+    ns=('memory', 'pay-service', 'prefs')  fact=语言/运行时使用 TypeScript
+    ns=('memory', 'pay-service', 'prefs')  fact=包管理器使用 pnpm
+    ns=('memory', 'pay-service', 'prefs')  fact=测试框架使用 vitest
+    ns=('memory', 'data-platform', 'prefs')  fact=用 Python 3.12 和 uv，lint 用 ruff
+    ns=('memory', 'pay-service', 'decisions')  fact=2026-12-13 决定迁移到 pnpm workspace
+search(('memory','pay-service')) → 4 条：
+    ns=('memory', 'pay-service', 'prefs')  fact=语言/运行时使用 TypeScript
+    ns=('memory', 'pay-service', 'prefs')  fact=包管理器使用 pnpm
+    ns=('memory', 'pay-service', 'prefs')  fact=测试框架使用 vitest
+    ns=('memory', 'pay-service', 'decisions')  fact=2026-12-13 决定迁移到 pnpm workspace
+search(('memory','pay-service','prefs')) → 3 条
+
+list_namespaces() → [('memory', 'data-platform', 'prefs'), ('memory', 'pay-service', 'decisions'), ('memory', 'pay-service', 'prefs')]
+namespace 是 ('memory', 项目, 作用域) 三段元组：给一段前缀搜全部项目，给两段搜某项目的所有作用域，给三段精确命中。项目隔离不是靠约定字符串，是 Store 在 key 空间上物理分开的。
+
+
+trace 已写入 /Users/zhuxuemin/langchain1x/articles/article_19_namespace_memory/trace.json；四组实验全部真跑完成。

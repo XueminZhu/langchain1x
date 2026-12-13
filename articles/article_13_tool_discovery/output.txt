@@ -1,0 +1,87 @@
+/Users/zhuxuemin/langchain1x/articles/article_13_tool_discovery/main.py:216: LangChainBetaWarning: The middleware `ToolSearchMiddleware` is in beta. It is actively being worked on, so the API may change.
+  middleware=[ToolSearchMiddleware(searchable_tools=SEARCHABLE), t2.as_middleware()],
+/Users/zhuxuemin/langchain1x/articles/article_13_tool_discovery/main.py:221: LangChainBetaWarning: The class `BM25ToolRetriever` is in beta. It is actively being worked on, so the API may change.
+  bm25 = BM25ToolRetriever()
+
+==============================================================
+1. 全量对照：20 个工具全部绑定
+==============================================================
+[t+1.56s] 会话收尾
+最终回答: 您的订单 **GD20261213** 物流轨迹如下：  - 📦 最新状态：已从 **杭州转运中心** 发出 - 🚚 当前进度：运输途中 - ⏰ 预计送达：**明天**  包裹目前还在干线运输中，暂无更细的节点信息。如果需要，我可以帮您查询
+每轮请求携带的工具数: [20, 20]
+token 用量: [(1325, 53), (1408, 94)]
+prompt 合计: 2733
+
+==============================================================
+2. 默认 BM25 检索器：中文查询 0 命中
+==============================================================
+
+----------------------------------------------
+先离线验证：BM25 对中文/英文查询的命中差异
+----------------------------------------------
+中文查询「查一下订单的物流到哪里了」命中: []
+英文查询「track logistics」命中: ['track_logistics']
+原因：分词正则 _WORD = r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+" 不匹配中文字符
+
+----------------------------------------------
+线上验证：中文场景下模型搜不到工具
+----------------------------------------------
+[t+3.96s] 会话收尾
+最终回答: 我查了一下订单 **GD20261213** 的状态：  - 订单状态：**已签收** - 签收人：**王小明**  不过要说明一下：我这边能查到的只有订单状态信息，**没有快递轨迹查询功能**，所以查不到包裹途经的中转站、派送员等详细物流节点和快递单号。  如果你需要详细物流轨迹，或者这个签收结果有问题（比如你没有收
+tool_search 调用次数: 1
+  返回内容: No matching tools. Try other words.
+每轮请求携带的工具数: [18, 18]
+
+==============================================================
+3. 自定义中文检索器 + loading='bind'：按需装载
+==============================================================
+
+----------------------------------------------
+离线验证 bigram 检索器
+----------------------------------------------
+检索排序: [('track_logistics', 0.107), ('query_order', 0.036), ('refund_order', 0.036)]
+
+----------------------------------------------
+线上：先搜后绑再调用
+----------------------------------------------
+[t+6.83s] 会话收尾
+最终回答: 查询结果如下，但**两处信息对不上**，需要提醒您注意：  | 查询项 | 结果 | |---|---| | 订单状态 | 已签收，签收人：王小明 | | 物流轨迹 | 已从杭州转运中心发出，当前在运输途中，预计明天送达 |  **矛盾点*
+每轮请求携带的工具数: [18, 21, 21]
+每轮工具清单:
+  第 1 轮: ['tool_search', 'query_order', 'refund_order', 'apply_coupon', 'query_points', 'change_address', 'cancel_order', 'query_invoice', 'apply_invoice', 'query_stock', 'recommend_product', 'query_warehouse', 'submit_review', 'query_review', 'apply_aftermarket', 'query_blacklist', 'escalate_human', 'query_member']
+  第 2 轮: ['tool_search', 'query_order', 'refund_order', 'apply_coupon', 'query_points', 'change_address', 'cancel_order', 'query_invoice', 'apply_invoice', 'query_stock', 'recommend_product', 'query_warehouse', 'submit_review', 'query_review', 'apply_aftermarket', 'query_blacklist', 'escalate_human', 'query_member', 'track_logistics', 'modify_logistics', 'query_delivery_fee']
+  第 3 轮: ['tool_search', 'query_order', 'refund_order', 'apply_coupon', 'query_points', 'change_address', 'cancel_order', 'query_invoice', 'apply_invoice', 'query_stock', 'recommend_product', 'query_warehouse', 'submit_review', 'query_review', 'apply_aftermarket', 'query_blacklist', 'escalate_human', 'query_member', 'track_logistics', 'modify_logistics', 'query_delivery_fee']
+tool_search 返回原形:
+  content: Found tools, now available to call: - track_logistics: 查询订单物流轨迹，返回运输状态和包裹当前位置。 - modify_logistics: 修改在途包裹的配送计划，支持改派和拦截退回。 - query_delivery_fee: 查询订单的运费明细与运费险状态。  If none of these does what you need, s
+  artifact(找到的工具): ['track_logistics', 'modify_logistics', 'query_delivery_fee']
+  status: success
+
+==============================================================
+4. loading='dispatch'：工具列表不再变化
+==============================================================
+[t+11.14s] 会话收尾
+最终回答: 订单 GD20261213 的两个物流来源存在**矛盾**，需要先跟你确认一下：  | 数据来源 | 内容 | |---|---| | 订单状态 | **已签收**，签收人：王小明 | | 物流轨迹 | 已从杭州转运中心发出，**当前在运输
+每轮请求携带的工具数: [19, 19, 19]
+每轮工具清单:
+  第 1 轮: ['tool_search', 'call_tool', 'query_order', 'refund_order', 'apply_coupon', 'query_points', 'change_address', 'cancel_order', 'query_invoice', 'apply_invoice', 'query_stock', 'recommend_product', 'query_warehouse', 'submit_review', 'query_review', 'apply_aftermarket', 'query_blacklist', 'escalate_human', 'query_member']
+  第 2 轮: ['tool_search', 'call_tool', 'query_order', 'refund_order', 'apply_coupon', 'query_points', 'change_address', 'cancel_order', 'query_invoice', 'apply_invoice', 'query_stock', 'recommend_product', 'query_warehouse', 'submit_review', 'query_review', 'apply_aftermarket', 'query_blacklist', 'escalate_human', 'query_member']
+  第 3 轮: ['tool_search', 'call_tool', 'query_order', 'refund_order', 'apply_coupon', 'query_points', 'change_address', 'cancel_order', 'query_invoice', 'apply_invoice', 'query_stock', 'recommend_product', 'query_warehouse', 'submit_review', 'query_review', 'apply_aftermarket', 'query_blacklist', 'escalate_human', 'query_member']
+本轮 ToolMessage 名单: [('tool_search', 'success'), ('query_order', 'success'), ('track_logistics', 'success')]
+
+==============================================================
+5. LLMToolSelectorMiddleware(max_tools=3)：先选后调
+==============================================================
+[t+14.11s] 会话收尾
+最终回答: 查询结果如下，但有一点需要提醒您：  **订单 GD20261213** - **订单状态**：已签收，签收人：王小明 - **物流轨迹**：已从杭州转运中心发出，当前在运输途中，预计明天送达  ⚠️ **这两条信息存在矛盾**：订单系统显
+主模型每轮收到的工具数: [2, 2]
+主模型第 1 轮收到的工具: ['query_order', 'track_logistics']
+本轮全部 LLM 调用（含选择调用）token: [(686, 13), (366, 123), (686, 37), (542, 266)]
+对照全量 20 工具的 prompt 合计: 2733
+selector 版 prompt 合计: 2280
+
+==============================================================
+6. trace.json 存档
+==============================================================
+已写入 /Users/zhuxuemin/langchain1x/articles/article_13_tool_discovery/trace.json
+
+总耗时 14.11s

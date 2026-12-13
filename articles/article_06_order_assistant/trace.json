@@ -1,0 +1,92 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "sent": {
+        "system_prompt": "调用任何工具前，先用一句话告诉用户你要做什么。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "查订单 A1001 到哪了，判断要不要转人工"
+          }
+        ],
+        "tools": [
+          {
+            "name": "get_order_status",
+            "description": "按订单号查询物流状态。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "我先查询订单 A1001 的物流状态，再判断是否需要转人工。",
+        "tool_calls": [
+          {
+            "name": "get_order_status",
+            "args": {
+              "order_id": "A1001"
+            },
+            "id": "call_00_ET_cbR3zO9PnQnAVV4oE19E1998"
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "sent": {
+        "system_prompt": "调用任何工具前，先用一句话告诉用户你要做什么。",
+        "message_count": 3,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "查订单 A1001 到哪了，判断要不要转人工"
+          },
+          {
+            "type": "AIMessage",
+            "content": "我先查询订单 A1001 的物流状态，再判断是否需要转人工。",
+            "tool_calls": [
+              {
+                "name": "get_order_status",
+                "args": {
+                  "order_id": "A1001"
+                },
+                "id": "call_00_ET_cbR3zO9PnQnAVV4oE19E1998"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "订单 A1001：已发货，预计明天送达",
+            "tool_call_id": "call_00_ET_cbR3zO9PnQnAVV4oE19E1998"
+          }
+        ],
+        "tools": [
+          {
+            "name": "get_order_status",
+            "description": "按订单号查询物流状态。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "Returning structured response: order_id='A1001' status='已发货' need_human=False remark='已发货，预计明天送达，运输正常无需转人工'",
+        "tool_calls": []
+      }
+    }
+  ],
+  "token_usage": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": null,
+      "completion_tokens": null,
+      "total_tokens": null
+    }
+  ]
+}

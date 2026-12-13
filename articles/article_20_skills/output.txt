@@ -1,0 +1,82 @@
+
+============================================================
+实验一：启动时注入的是目录（name + description），不是完整 SKILL.md
+============================================================
+启动注入的 system_message 共 7883 字符
+  含 skill 名 'release-check': 是
+  含 skill 名 'log-triage': 是
+  含 release 的 description（pre-deploy checklist）: 是
+  含完整正文的独有句 'Never skip step 3': 否
+  含 log 正文独有句 'top 3 root causes': 否
+
+  Available Skills 目录段（原文）:
+**Available Skills:**
+
+- **log-triage**: Use this skill when the user asks to classify, triage, or summarize application logs, diagnose an error from log lines, or explain what a stack trace means.
+  -> Read `/skills/log-triage/SKILL.md` for full instructions
+- **release-check**: Use this skill when the user asks to prepare a production release, run a pre-deploy checklist, verify a release candidate, or explain what must be checked before shipping code to production.
+  -> Read `/skills/release-check/SKILL.md` for full instructions
+
+  两个 SKILL.md 正文合计 1717 字符；而注入的目录段只有 536 字符
+  完整 system_message 7883 字符里，大头是 SkillsMiddleware 自带的使用说明模板，不是 skill 内容本身
+
+============================================================
+实验二：任务命中 description 时，模型才 read_file 读完整 SKILL.md
+============================================================
+模型共 3 轮；主动读 release-check/SKILL.md 1 次
+  第 1 轮 read_file(file_path='/skills/release-check/SKILL.md')
+完整正文（'Never skip step 3'）第一次进入请求：第 2 轮（读文件动作在第 1 轮）
+
+最终回答:
+## 发布检查结果：BLOCKED ❌
+
+**环境核对**：当前工作目录中没有任何代码仓库。可访问的全部文件只有 `/AGENTS.md` 和两个 skill 文件（`/skills/release-check/SKILL.md`、`/skills/log-triage/SKILL.md`）。没有 git 仓库，也没有 CHANGELOG、CI 配置、迁移脚本或生产配置。
+
+按照 release-check 技能中“任何一项无法在当前环境验证时必须报告 BLOCKED，不得猜测”的要求，五项检查全部无法验证：
+
+| # | 检查项 | 状态 | 缺失的证据 |
+|---|---|---|---|
+| 1 | git tag 与 CHANGELOG.md 版本一致 | ❌ 无法验证 | 无 git 仓库；无 `CHANGELOG.md`；未知候选版本号或 tag |
+| 2 | 发布 com
+
+============================================================
+实验三：AGENTS.md 是 memory，启动时全文进上下文，不像 skill 只给目录
+============================================================
+Memory 注入段共 5518 字符
+  含 AGENTS.md 原文 'prod-cn-2': 是
+  含 AGENTS.md 原文 'two reviewers': 是
+  含 AGENTS.md 原文 'ONCALL.md': 是
+  skill 的正文独有句 'Never skip step 3' 在 memory 段里: 否（两者是不同注入通道）
+
+Memory 注入段（原文，截断至 500 字）:
+You are a release and operations assistant. Use a skill when its description matches the task.
+
+<agent_memory>
+/AGENTS.md
+
+# Project Conventions
+
+- The production cluster is `prod-cn-2`. Never deploy to `staging-prod`.
+- Every release requires two reviewers from the platform team.
+- Database migrations must stay backward compatible for at least one release.
+- The on-call rotation is recorded in `ONCALL.md` at the repo root.
+
+</agent_memory>
+
+<memory_guidelines>
+    The above <agent_memory> was l
+
+============================================================
+实验四：量 token——渐进式目录 vs 全文塞进 system prompt
+============================================================
+基底相同（同一句 system prompt + 同一段目录）
+渐进式做法（目录，全文按需读）: 157 prompt tokens
+朴素做法（把两个 SKILL.md 全文也塞进来）: 539 prompt tokens
+启动省下: 382 tokens（两个 skill 全文那部分）
+（注：全文仍会在 L2 被真正用到时进入上下文；省的是没用到的那个 skill 的全文。）
+
+--- 各实验 token 用量（BaseTracer 官方通道）---
+  exp1: 1 次模型调用 / 4494 prompt tokens
+  exp2: 3 次模型调用 / 14489 prompt tokens
+
+trace 已写入 /Users/zhuxuemin/langchain1x/articles/article_20_skills/trace.json

@@ -1,0 +1,96 @@
+{
+  "exp1_run_limit_end": {
+    "full_rounds": 3,
+    "full_final": "两条信息均已在同一轮查询完成，汇总如下：订单 GD77777777 的收件人是王小明，手机号为 13800138000；该手机号对应的会员等级为黄金会员，于 2020 年注册。",
+    "capped_final": "Model call limits exceeded: run limit (2/2)",
+    "injected_meta": {},
+    "injected_has_usage": false,
+    "tool_msgs_executed": [
+      "订单 GD77777777：收件人王小明，手机 13800138000。",
+      "手机号 13800138000 的会员等级：黄金会员，2020 年注册。"
+    ]
+  },
+  "exp1_error": {
+    "error": "Model call limits exceeded: run limit (2/2)",
+    "loop_calls": 2
+  },
+  "exp2_thread_limit": {
+    "run1_count": 3,
+    "run2_final": "Model call limits exceeded: thread limit (3/3)",
+    "run2_count": 3
+  },
+  "exp3_continue": {
+    "loop_calls": 5,
+    "recursion_error": "Recursion limit of 12 reached without hitting a stop condition. You can increase the limit by setting the `recursion_limit` config key.\nFor troubleshooting, visit: https://docs.langchain.com/oss/python/langgraph/errors/GRAPH_RECURSION_LIMIT",
+    "injected_error_tool_msgs": [
+      "Tool call limit exceeded. Do not make additional tool calls.",
+      "Tool call limit exceeded. Do not make additional tool calls.",
+      "Tool call limit exceeded. Do not make additional tool calls."
+    ],
+    "first_injected": {
+      "content": "Tool call limit exceeded. Do not make additional tool calls.",
+      "status": "error",
+      "tool_call_id": "call_03"
+    }
+  },
+  "exp4_end_batch": {
+    "para_calls": 3,
+    "messages": [
+      {
+        "type": "ToolMessage",
+        "status": "success",
+        "tool_call_id": "call_01",
+        "text": "关于「第1轮查询」的搜索结果：模拟数据一条。"
+      },
+      {
+        "type": "ToolMessage",
+        "status": "success",
+        "tool_call_id": "call_02",
+        "text": "关于「第2轮查询」的搜索结果：模拟数据一条。"
+      },
+      {
+        "type": "ToolMessage",
+        "status": "error",
+        "tool_call_id": "call_03b",
+        "text": "Tool call limit exceeded. Do not make additional tool calls."
+      },
+      {
+        "type": "ToolMessage",
+        "status": "error",
+        "tool_call_id": "call_03a",
+        "text": "Execution stopped before this tool call could run because another tool call in the same batch exceeded the lim"
+      },
+      {
+        "type": "AIMessage",
+        "status": null,
+        "tool_call_id": null,
+        "text": "Tool call limit reached: run limit exceeded (4/3 calls)."
+      }
+    ]
+  },
+  "exp5_recursion": {
+    "error": "Recursion limit of 6 reached without hitting a stop condition. You can increase the limit by setting the `recursion_limit` config key.\nFor troubleshooting, visit: https://docs.langchain.com/oss/python/langgraph/errors/GRAPH_RECURSION_LIMIT",
+    "model_calls_at_limit": 3,
+    "default_limit": 9999
+  },
+  "token_usage": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 390,
+      "completion_tokens": 42,
+      "total_tokens": 432
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 462,
+      "completion_tokens": 49,
+      "total_tokens": 511
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 543,
+      "completion_tokens": 52,
+      "total_tokens": 595
+    }
+  ]
+}

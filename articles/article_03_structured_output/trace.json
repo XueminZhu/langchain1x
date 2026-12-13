@@ -1,0 +1,340 @@
+{
+  "question": "帮我查订单 A1001 到哪了，判断要不要转人工",
+  "question_lost": "帮我查订单 A9999 到哪了，状态请如实判断",
+  "contract_schema": {
+    "description": "客服回复订单查询时的结构化结果。",
+    "properties": {
+      "order_id": {
+        "description": "订单编号",
+        "title": "Order Id",
+        "type": "string"
+      },
+      "status": {
+        "description": "订单状态，查不到订单时只能填 unknown",
+        "enum": [
+          "已下单",
+          "已发货",
+          "已签收",
+          "运输异常",
+          "unknown"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "eta": {
+        "description": "预计送达时间，查不到填 unknown",
+        "title": "Eta",
+        "type": "string"
+      },
+      "need_human": {
+        "description": "是否需要转人工",
+        "title": "Need Human",
+        "type": "boolean"
+      },
+      "remark": {
+        "description": "一句话备注",
+        "title": "Remark",
+        "type": "string"
+      }
+    },
+    "required": [
+      "order_id",
+      "status",
+      "eta",
+      "need_human",
+      "remark"
+    ],
+    "title": "OrderReply",
+    "type": "object"
+  },
+  "structured_response_tool": {
+    "order_id": "A1001",
+    "status": "已发货",
+    "eta": "明天",
+    "need_human": false,
+    "remark": "订单已发货，物流正常，预计明天送达，无需转人工。"
+  },
+  "structured_response_provider": {
+    "order_id": "A1001",
+    "status": "已发货",
+    "eta": "明天",
+    "need_human": false,
+    "remark": "包裹已发货，物流正常，预计明天送达，无需转人工。"
+  },
+  "strategy_compare": {
+    "ToolStrategy": {
+      "rounds": [
+        {
+          "round": 1,
+          "tools_visible_to_middleware": [
+            "get_order_status"
+          ],
+          "message_count": 1,
+          "received_tool_calls": [
+            "get_order_status"
+          ]
+        },
+        {
+          "round": 2,
+          "tools_visible_to_middleware": [
+            "get_order_status"
+          ],
+          "message_count": 3,
+          "received_tool_calls": []
+        }
+      ],
+      "tokens": [
+        {
+          "name": "ChatOpenAI",
+          "prompt_tokens": 483,
+          "completion_tokens": 76,
+          "total_tokens": 559
+        },
+        {
+          "name": "ChatOpenAI",
+          "prompt_tokens": 580,
+          "completion_tokens": 129,
+          "total_tokens": 709
+        }
+      ],
+      "total_tokens": 1268
+    },
+    "ProviderStrategy": {
+      "rounds": [
+        {
+          "round": 1,
+          "tools_visible_to_middleware": [
+            "get_order_status"
+          ],
+          "message_count": 1,
+          "received_tool_calls": [
+            "get_order_status"
+          ]
+        },
+        {
+          "round": 2,
+          "tools_visible_to_middleware": [
+            "get_order_status"
+          ],
+          "message_count": 3,
+          "received_tool_calls": []
+        }
+      ],
+      "tokens": [
+        {
+          "name": "ChatOpenAI",
+          "prompt_tokens": 512,
+          "completion_tokens": 52,
+          "total_tokens": 564
+        },
+        {
+          "name": "ChatOpenAI",
+          "prompt_tokens": 585,
+          "completion_tokens": 53,
+          "total_tokens": 638
+        }
+      ],
+      "total_tokens": 1202
+    }
+  },
+  "semantics_contrast": {
+    "locked": {
+      "order_id": "A9999",
+      "status": "unknown",
+      "eta": "unknown",
+      "need_human": true,
+      "remark": "系统查无此单，建议转人工核实订单号或购买渠道"
+    },
+    "loose": {
+      "order_id": "A9999",
+      "status": "查无此单",
+      "eta": "未知",
+      "need_human": true,
+      "remark": "系统未查询到该订单号，无法给出物流状态，建议核实订单号或转人工处理。"
+    }
+  },
+  "trace_tool_strategy": {
+    "rounds": [
+      {
+        "round": 1,
+        "sent": {
+          "system_prompt": null,
+          "message_count": 1,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "帮我查订单 A1001 到哪了，判断要不要转人工"
+            }
+          ],
+          "tools": [
+            {
+              "name": "get_order_status",
+              "description": "根据订单号查询订单状态。"
+            }
+          ],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "我来查询一下订单 A1001 的状态。",
+          "tool_calls": [
+            {
+              "name": "get_order_status",
+              "args": {
+                "order_id": "A1001"
+              },
+              "id": "call_00_bp8LU8Z5uCudyN5haizU4857"
+            }
+          ]
+        }
+      },
+      {
+        "round": 2,
+        "sent": {
+          "system_prompt": null,
+          "message_count": 3,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "帮我查订单 A1001 到哪了，判断要不要转人工"
+            },
+            {
+              "type": "AIMessage",
+              "content": "我来查询一下订单 A1001 的状态。",
+              "tool_calls": [
+                {
+                  "name": "get_order_status",
+                  "args": {
+                    "order_id": "A1001"
+                  },
+                  "id": "call_00_bp8LU8Z5uCudyN5haizU4857"
+                }
+              ]
+            },
+            {
+              "type": "ToolMessage",
+              "content": "已发货，预计明天送达，物流正常",
+              "tool_call_id": "call_00_bp8LU8Z5uCudyN5haizU4857"
+            }
+          ],
+          "tools": [
+            {
+              "name": "get_order_status",
+              "description": "根据订单号查询订单状态。"
+            }
+          ],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "Returning structured response: order_id='A1001' status='已发货' eta='明天' need_human=False remark='订单已发货，物流正常，预计明天送达，无需转人工。'",
+          "tool_calls": []
+        }
+      }
+    ],
+    "token_usage": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 483,
+        "completion_tokens": 76,
+        "total_tokens": 559
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 580,
+        "completion_tokens": 129,
+        "total_tokens": 709
+      }
+    ]
+  },
+  "trace_provider_strategy": {
+    "rounds": [
+      {
+        "round": 1,
+        "sent": {
+          "system_prompt": null,
+          "message_count": 1,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "帮我查订单 A1001 到哪了，判断要不要转人工"
+            }
+          ],
+          "tools": [
+            {
+              "name": "get_order_status",
+              "description": "根据订单号查询订单状态。"
+            }
+          ],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "I'll look up order A1001 for you.",
+          "tool_calls": [
+            {
+              "name": "get_order_status",
+              "args": {
+                "order_id": "A1001"
+              },
+              "id": "call_00_ET_n3kUVk7DrevUBATnz6nf5885"
+            }
+          ]
+        }
+      },
+      {
+        "round": 2,
+        "sent": {
+          "system_prompt": null,
+          "message_count": 3,
+          "messages": [
+            {
+              "type": "HumanMessage",
+              "content": "帮我查订单 A1001 到哪了，判断要不要转人工"
+            },
+            {
+              "type": "AIMessage",
+              "content": "I'll look up order A1001 for you.",
+              "tool_calls": [
+                {
+                  "name": "get_order_status",
+                  "args": {
+                    "order_id": "A1001"
+                  },
+                  "id": "call_00_ET_n3kUVk7DrevUBATnz6nf5885"
+                }
+              ]
+            },
+            {
+              "type": "ToolMessage",
+              "content": "已发货，预计明天送达，物流正常",
+              "tool_call_id": "call_00_ET_n3kUVk7DrevUBATnz6nf5885"
+            }
+          ],
+          "tools": [
+            {
+              "name": "get_order_status",
+              "description": "根据订单号查询订单状态。"
+            }
+          ],
+          "tool_choice": null
+        },
+        "received": {
+          "content": "{\"order_id\": \"A1001\", \"status\": \"已发货\", \"eta\": \"明天\", \"need_human\": false, \"remark\": \"包裹已发货，物流正常，预计明天送达，无需转人工。\"}",
+          "tool_calls": []
+        }
+      }
+    ],
+    "token_usage": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 512,
+        "completion_tokens": 52,
+        "total_tokens": 564
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 585,
+        "completion_tokens": 53,
+        "total_tokens": 638
+      }
+    ]
+  }
+}

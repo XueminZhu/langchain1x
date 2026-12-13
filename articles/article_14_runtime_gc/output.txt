@@ -1,0 +1,108 @@
+
+==================================================================
+实验一：不装 GC 的长跑——消息 append-only，堆内存只涨不掉
+==================================================================
+[无GC] 第 1 轮 | 调模型 2 次 | prompt 1167 tok | state 0 → 5 条
+[无GC] 第 2 轮 | 调模型 2 次 | prompt 2095 tok | state 5 → 10 条
+[无GC] 第 3 轮 | 调模型 2 次 | prompt 3086 tok | state 10 → 15 条
+[无GC] 第 4 轮 | 调模型 2 次 | prompt 3917 tok | state 15 → 19 条
+[无GC] 第 5 轮 | 调模型 2 次 | prompt 4648 tok | state 19 → 24 条
+[无GC] 第 6 轮 | 调模型 2 次 | prompt 5573 tok | state 24 → 29 条
+
+6 轮跑完：state 里还有 29 条消息，第 1 单的原始轨迹还在 state 里。没有任何机制回收过它。
+
+==================================================================
+实验二：SummarizationMiddleware 触发 GC——参数不同，命运不同
+==================================================================
+A 组：激进参数 trigger=12 / keep=6 —— 看 GC 风暴
+[风暴] 第 1 轮 | 调模型 2 次 | prompt 1134 tok | state 0 → 5 条
+[风暴] 第 2 轮 | 调模型 2 次 | prompt 2112 tok | state 5 → 10 条
+[风暴] 第 3 轮 | 调模型 3 次 | prompt 4071 tok | state 10 → 10 条（GC！首条变 HumanMessage: 'Here is a summary of the conversation to date:\n\n## S'）
+[风暴] 第 4 轮 | 调模型 3 次 | prompt 5058 tok | state 10 → 9 条（GC！首条变 HumanMessage: 'Here is a summary of the conversation to date:\n\n## S'）
+[风暴] 第 5 轮 | 调模型 3 次 | prompt 5349 tok | state 9 → 9 条（GC！首条变 HumanMessage: 'Here is a summary of the conversation to date:\n\n## S'）
+[风暴] 第 6 轮 | 调模型 3 次 | prompt 5581 tok | state 9 → 10 条（GC！首条变 HumanMessage: 'Here is a summary of the conversation to date:\n\n## S'）
+[风暴] 6 轮合计 23305 tok，GC 触发 4 次，state 收敛在 10 条，第 1 单原始轨迹已回收进摘要
+
+B 组：常规参数 trigger=18 / keep=10 —— 看正常回收
+[常规] 第 1 轮 | 调模型 2 次 | prompt 1173 tok | state 0 → 5 条
+[常规] 第 2 轮 | 调模型 2 次 | prompt 2058 tok | state 5 → 10 条
+[常规] 第 3 轮 | 调模型 2 次 | prompt 3005 tok | state 10 → 15 条
+[常规] 第 4 轮 | 调模型 3 次 | prompt 4704 tok | state 15 → 14 条（GC！首条变 HumanMessage: 'Here is a summary of the conversation to date:\n\n## S'）
+[常规] 第 5 轮 | 调模型 3 次 | prompt 5401 tok | state 14 → 14 条（GC！首条变 HumanMessage: 'Here is a summary of the conversation to date:\n\n## S'）
+[常规] 第 6 轮 | 调模型 3 次 | prompt 5943 tok | state 14 → 12 条（GC！首条变 HumanMessage: 'Here is a summary of the conversation to date:\n\n## S'）
+[常规] 6 轮合计 22284 tok，GC 触发 3 次，state 收敛在 12 条，第 1 单原始轨迹已回收进摘要
+
+无 GC 基线 6 轮合计 20486 tok，state 终态 29 条。
+诚实算账：6 轮的短会话里，两个 GC 组（23305 / 22284 tok）反而都比无 GC（20486 tok）贵——每轮 GC 都要花一次『读全量历史 + 写摘要』的模型调用。
+GC 不是免费的：省下的是每轮线性重发的历史，成本是摘要调用的固定开销，对话够长才回本；
+而激进参数让 GC 第 3 轮起每轮都触发（风暴组 4 次 vs 常规组 3 次）——和 JVM 调参一个道理。
+
+==================================================================
+对照实验：ContextEditingMiddleware——视图层清旧工具输出，state 不缩
+==================================================================
+3 轮后 state 消息 12 条，完整轨迹全文仍留在 state 里；
+最后一轮发给模型的请求里：完整轨迹还能看到，2 条工具结果被替换成 [cleared] 占位符。
+结论：ContextEditing 是 wrap_model_call 视图改写（deepcopy+占位符），state 堆内存不变；
+Summarization 才是 before_model 的物理回收（RemoveMessage 全清 + 摘要回填）。
+
+==================================================================
+实验三：故障注入——ToolRetry / ModelRetry 兜瞬时错，ModelCallLimit 当 OOM 保护
+==================================================================
+[+0.81s] 模型调用第 1 次尝试：成功（0.79s）
+[+0.00s] 工具 fragile_logistics 第 2 次尝试：抛 ConnectionError
+[+0.50s] 工具 fragile_logistics 第 3 次尝试：抛 ConnectionError
+[+1.00s] 工具 fragile_logistics 第 4 次尝试：成功（0.00s）
+[+0.64s] 模型调用第 5 次尝试：成功（0.64s）
+
+最终回答：'ORD-20241201-010 已于 2026-12-13 09:12 从杭州转运中心发出，正在前往广州途中（全程 2-8℃ 冷链，当前温度 4.2℃），预计'
+工具瞬时错被 ToolRetry 在工具层兜住，主流程无感知。
+[+0.02s] 模型调用第 1 次尝试：抛 ConnectionError（模型网关瞬态抖动（模拟））
+[+0.89s] 模型调用第 2 次尝试：成功（0.39s）
+[+0.00s] 工具 query_logistics 第 3 次尝试：成功（0.00s）
+[+0.55s] 模型调用第 4 次尝试：成功（0.55s）
+
+模型抖动后重试成功，最终回答：'ORD-20241201-011 最新节点为 2026-12-13 09:12 从杭州转运中心发出、正发往广州，当前在途温度 4.2℃（冷链正常），预计 12-'
+
+死循环 agent 在第 6 次模型调用前被拦：终态消息 'Model call limits exceeded: run limit (6/6)'
+假模型实际被调了 6 次——上限挡住的是预算，不是智能。
+
+==================================================================
+实验四：全装长跑——垃圾回收、容错、稳压阀、观测同台
+==================================================================
+[+0.48s] 模型调用第 1 次尝试：成功（0.42s）
+[+0.00s] 工具 shaky_logistics 第 2 次尝试：成功（0.00s）
+[+0.80s] 模型调用第 3 次尝试：成功（0.80s）
+[全装] 第 1 轮 | 调模型 2 次 | prompt 1074 tok | state 0 → 4 条
+[+1.04s] 模型调用第 4 次尝试：成功（1.03s）
+[+0.00s] 工具 shaky_logistics 第 5 次尝试：成功（0.00s）
+[+0.71s] 模型调用第 6 次尝试：成功（0.70s）
+[全装] 第 2 轮 | 调模型 2 次 | prompt 1918 tok | state 4 → 8 条
+[+1.04s] 模型调用第 7 次尝试：成功（1.03s）
+[+0.01s] 工具 query_order 第 8 次尝试：成功（0.00s）
+[+0.01s] 工具 shaky_logistics 第 9 次尝试：抛 ConnectionError
+[+0.50s] 工具 shaky_logistics 第 10 次尝试：成功（0.00s）
+[+0.90s] 模型调用第 11 次尝试：成功（0.90s）
+[全装] 第 3 轮 | 调模型 2 次 | prompt 2744 tok | state 8 → 13 条
+[+0.93s] 模型调用第 12 次尝试：成功（0.92s）
+[+0.01s] 工具 query_order 第 13 次尝试：成功（0.00s）
+[+0.00s] 工具 query_order 第 14 次尝试：成功（0.00s）
+[+0.00s] 工具 query_order 第 15 次尝试：成功（0.00s）
+[+3.52s] 模型调用第 16 次尝试：成功（0.84s）
+[全装] 第 4 轮 | 调模型 3 次 | prompt 4582 tok | state 13 → 12 条（GC 触发）
+[+0.80s] 模型调用第 17 次尝试：成功（0.79s）
+[+0.00s] 工具 shaky_logistics 第 18 次尝试：成功（0.00s）
+[+0.81s] 模型调用第 19 次尝试：成功（0.81s）
+[全装] 第 5 轮 | 调模型 2 次 | prompt 3704 tok | state 12 → 16 条
+[+0.69s] 模型调用第 20 次尝试：成功（0.68s）
+[+0.00s] 工具 shaky_logistics 第 21 次尝试：成功（0.00s）
+[+4.50s] 模型调用第 22 次尝试：成功（0.80s）
+[全装] 第 6 轮 | 调模型 3 次 | prompt 5818 tok | state 16 → 14 条（GC 触发）
+
+6 轮全跑完：state 收敛在 14 条消息（无 GC 版是 29 条），注入的那次工具抖动被 ToolRetry 兜住，任务没有中断。
+总账单：
+  无 GC 基线: 12 次模型调用，prompt 合计 20486 tok
+  GC 风暴组: prompt 合计 23305 tok
+  GC 常规组: prompt 合计 22284 tok
+  全装长跑: 14 次模型调用，prompt 合计 19840 tok
+
+trace.json / trace_full_rounds.json 已存档

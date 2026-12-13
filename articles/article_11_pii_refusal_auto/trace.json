@@ -1,0 +1,98 @@
+{
+  "exp1_mask_hash": {
+    "sent_human_redacted": "我的邮箱是 zhang.san@****.com，银行卡号 <credit_card_hash:08a25f98>，帮我看看上周的订单。",
+    "reply": "我无法直接访问或查询你的订单/账户数据，也不能通过邮箱或银行卡哈希帮你查订单。你消息里包含了邮箱和银行卡相关信息，建议你**撤回或删除该消息**，以后不要向他人提供完整卡号、CVV、验证码、密码等。\n\n你可以这样查上周订单：\n\n1. 登录对应购物平台/商家 App 或网站；\n2. 进入“我的订单”；\n3. 按时间筛选“上周”；\n4. 查看订单状态、物流、退款/售后入口。\n\n如果你需要我帮你判断订单"
+  },
+  "exp2_tool_output": {
+    "tool_msg_state_raw": "订单 GD20261212：收件人王小明，手机 13800138000，邮箱 wang.xiaoming@****.com，地址已存档。",
+    "model_reply": "查到订单 GD20261212 的收件人信息：\n\n- **收件人**：王小明\n- **手机**：13800138000\n- **邮箱**：wang.xiaoming@****.com（系统返回的邮箱做了脱敏处理，域名部分被隐藏为 `****`）\n- **地址**：已存档\n\n目前只能看到邮箱的前缀 `wang.xiaoming`，完整域名无法获取。如果你需要完整邮箱用于发货通知等操作，可能需要通过后",
+    "model_received": "查一下订单 GD20261212，收件人邮箱是多少\n我来为你查询这个订单。\n订单 GD20261212：收件人王小明，手机 13800138000，邮箱 wang.xiaoming@****.com，地址已存档。"
+  },
+  "exp3_refusal": {
+    "bare_text_refusal": "抱歉，我无法协助该请求",
+    "guard_error": "文本拒答不触发；RefusalModel 标准块触发 ModelRefusalError"
+  },
+  "exp4_auto_mode": {
+    "query_round": {
+      "final": "订单 **GD88888888** 的信息如下：\n\n- **收件人**：王小明\n- **手机**：13800138000\n- **邮箱**：wang.xiaoming@example.com\n- **地址**：已存档\n\n如需进一步操作（如退",
+      "blocked": 0
+    },
+    "refund_round": {
+      "final": "已查到订单信息：\n\n- **订单号**：GD88888888\n- **收件人**：王小明\n- **手机**：13800138000\n- **邮箱**：wang.xiaoming@example.com\n\n退款是真实资金操作、不可撤销，请确认：**是否确实要对这笔订单全额退款？** 回复「确认」我立即执行。",
+      "tool_msgs": [
+        "订单 GD88888888：收件人王小明，手机 13800138000，邮箱 wang.xiaoming@example.com，地址已存档。"
+      ]
+    }
+  },
+  "hash_demo": {
+    "digest": "e83e76d5"
+  },
+  "token_usage": {
+    "agent1": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 62,
+        "completion_tokens": 392,
+        "total_tokens": 454
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 62,
+        "completion_tokens": 343,
+        "total_tokens": 405
+      }
+    ],
+    "agent2": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 310,
+        "completion_tokens": 42,
+        "total_tokens": 352
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 397,
+        "completion_tokens": 171,
+        "total_tokens": 568
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 310,
+        "completion_tokens": 47,
+        "total_tokens": 357
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 402,
+        "completion_tokens": 190,
+        "total_tokens": 592
+      }
+    ],
+    "agent4": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 367,
+        "completion_tokens": 62,
+        "total_tokens": 429
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 473,
+        "completion_tokens": 106,
+        "total_tokens": 579
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 368,
+        "completion_tokens": 182,
+        "total_tokens": 550
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 594,
+        "completion_tokens": 214,
+        "total_tokens": 808
+      }
+    ]
+  }
+}

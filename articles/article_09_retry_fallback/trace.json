@@ -1,0 +1,79 @@
+{
+  "topic": "工具报错与模型超时的重试降级",
+  "bare_crash": "ValueError 直接终止会话（默认行为）",
+  "tool_error": {
+    "middleware": "ToolErrorMiddleware",
+    "result": "模型收到 error ToolMessage 后改口"
+  },
+  "tool_retry": {
+    "attempts": 3,
+    "backoff": "0.3s → 0.6s",
+    "jitter": false
+  },
+  "model_retry": {
+    "attempts": 4,
+    "backoff": "0.3s → 0.6s"
+  },
+  "model_fallback": {
+    "primary_calls": 2,
+    "fallback": "make_model() 接管"
+  },
+  "token_usage": {
+    "agent_err": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 327,
+        "completion_tokens": 44,
+        "total_tokens": 371
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 409,
+        "completion_tokens": 31,
+        "total_tokens": 440
+      }
+    ],
+    "agent_tool_retry": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 332,
+        "completion_tokens": 68,
+        "total_tokens": 400
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 428,
+        "completion_tokens": 49,
+        "total_tokens": 477
+      }
+    ],
+    "agent_model_retry": [
+      {
+        "name": "FlakyModel",
+        "prompt_tokens": 327,
+        "completion_tokens": 58,
+        "total_tokens": 385
+      },
+      {
+        "name": "FlakyModel",
+        "prompt_tokens": 413,
+        "completion_tokens": 29,
+        "total_tokens": 442
+      }
+    ],
+    "agent_fallback": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 327,
+        "completion_tokens": 63,
+        "total_tokens": 390
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 418,
+        "completion_tokens": 49,
+        "total_tokens": 467
+      }
+    ]
+  }
+}

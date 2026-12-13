@@ -1,0 +1,184 @@
+{
+  "topic": "wrap_model_call 改写请求",
+  "stage_prompt_rounds": [
+    {
+      "stage": "ask",
+      "before": "你是售后工单客服助手。语气温和专业，回答不超过 100 字。",
+      "after": "你是售后工单客服助手。语气温和专业，回答不超过 100 字。\n[当前阶段] 还没查到工单：先引导用户提供 8 位工单号，不要猜测状态。",
+      "n_messages": 1
+    },
+    {
+      "stage": "answer",
+      "before": "你是售后工单客服助手。语气温和专业，回答不超过 100 字。",
+      "after": "你是售后工单客服助手。语气温和专业，回答不超过 100 字。\n[当前阶段] 工具已返回结果：先给明确结论（状态+预计时间），末尾加一句安抚话术。",
+      "n_messages": 3
+    }
+  ],
+  "trim_events": [
+    {
+      "before": 7,
+      "after": 4
+    },
+    {
+      "before": 9,
+      "after": 4
+    }
+  ],
+  "tool_gate_rounds": [
+    {
+      "before": [
+        "query_ticket",
+        "search_kb"
+      ],
+      "after": [
+        "query_ticket"
+      ]
+    },
+    {
+      "before": [
+        "query_ticket",
+        "search_kb"
+      ],
+      "after": [
+        "query_ticket"
+      ]
+    }
+  ],
+  "captured_openai_requests": [
+    {
+      "model": "deepseek-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是售后工单客服助手。语气温和专业，回答不超过 100 字。"
+        },
+        {
+          "role": "user",
+          "content": "上次我咨询过工单 GD20260102，当时说 24 小时解决"
+        },
+        {
+          "role": "user",
+          "content": "那换货呢？"
+        },
+        {
+          "role": "assistant",
+          "content": "同质量问题支持 15 天内换货，需要保留原包装。"
+        },
+        {
+          "role": "user",
+          "content": "现在帮我查 GD20260101 的进度"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "query_ticket",
+            "description": "按工单号查询售后工单的当前状态、负责人与预计完成时间。",
+            "parameters": {
+              "properties": {
+                "ticket_no": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ticket_no"
+              ],
+              "type": "object"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "model": "deepseek-flash",
+      "messages": [
+        {
+          "role": "system",
+          "content": "你是售后工单客服助手。语气温和专业，回答不超过 100 字。"
+        },
+        {
+          "role": "user",
+          "content": "上次我咨询过工单 GD20260102，当时说 24 小时解决"
+        },
+        {
+          "role": "user",
+          "content": "现在帮我查 GD20260101 的进度"
+        },
+        {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "id": "call_00_79jG0EUPyiOS5u3FcAtD0319",
+              "type": "function",
+              "function": {
+                "name": "query_ticket",
+                "arguments": "{\"ticket_no\": \"GD20260101\"}"
+              }
+            }
+          ]
+        },
+        {
+          "role": "tool",
+          "tool_call_id": "call_00_79jG0EUPyiOS5u3FcAtD0319",
+          "content": "工单 GD20260101：状态=处理中，负责人=张工，预计完成=今天 18:00 前。"
+        }
+      ],
+      "tools": [
+        {
+          "type": "function",
+          "function": {
+            "name": "query_ticket",
+            "description": "按工单号查询售后工单的当前状态、负责人与预计完成时间。",
+            "parameters": {
+              "properties": {
+                "ticket_no": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ticket_no"
+              ],
+              "type": "object"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "short_circuit": {
+    "triggered": true
+  },
+  "token_usage": {
+    "agent1": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 363,
+        "completion_tokens": 198,
+        "total_tokens": 561
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 601,
+        "completion_tokens": 47,
+        "total_tokens": 648
+      }
+    ],
+    "agent2": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 377,
+        "completion_tokens": 113,
+        "total_tokens": 490
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 504,
+        "completion_tokens": 80,
+        "total_tokens": 584
+      }
+    ],
+    "agent3": []
+  }
+}

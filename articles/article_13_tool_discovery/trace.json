@@ -1,0 +1,312 @@
+{
+  "exp1_full": {
+    "tools_per_round": [
+      20,
+      20
+    ],
+    "final": "您的订单 **GD20261213** 物流轨迹如下：\n\n- 📦 最新状态：已从 **杭州转运中心** 发出\n- 🚚 当前进度：运输途中\n- ⏰ 预计送达：**明天**\n\n包裹目前还在干线运输中，暂无更细的节点信息。如果需要，我可以帮您查询",
+    "token": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 1325,
+        "completion_tokens": 53,
+        "total_tokens": 1378
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 1408,
+        "completion_tokens": 94,
+        "total_tokens": 1502
+      }
+    ],
+    "prompt_total": 2733
+  },
+  "exp2_bm25": {
+    "cn_hits": [],
+    "en_hits": [
+      "track_logistics"
+    ],
+    "tools_per_round": [
+      [
+        "tool_search",
+        "query_order",
+        "refund_order",
+        "apply_coupon",
+        "query_points",
+        "change_address",
+        "cancel_order",
+        "query_invoice",
+        "apply_invoice",
+        "query_stock",
+        "recommend_product",
+        "query_warehouse",
+        "submit_review",
+        "query_review",
+        "apply_aftermarket",
+        "query_blacklist",
+        "escalate_human",
+        "query_member"
+      ],
+      [
+        "tool_search",
+        "query_order",
+        "refund_order",
+        "apply_coupon",
+        "query_points",
+        "change_address",
+        "cancel_order",
+        "query_invoice",
+        "apply_invoice",
+        "query_stock",
+        "recommend_product",
+        "query_warehouse",
+        "submit_review",
+        "query_review",
+        "apply_aftermarket",
+        "query_blacklist",
+        "escalate_human",
+        "query_member"
+      ]
+    ],
+    "search_calls": 1,
+    "final": "我查了一下订单 **GD20261213** 的状态：\n\n- 订单状态：**已签收**\n- 签收人：**王小明**\n\n不过要说明一下：我这边能查到的只有订单状态信息，**没有快递轨迹查询功能**，所以查不到包裹途经的中转站、派送员等详细物流节点和快递单号。\n\n如果你需要详细物流轨迹，或者这个签收结果有问题（比如你没有收",
+    "search_reply": [
+      "No matching tools. Try other words."
+    ]
+  },
+  "exp3_bind": {
+    "offline_rank": [
+      [
+        "track_logistics",
+        0.107
+      ],
+      [
+        "query_order",
+        0.036
+      ],
+      [
+        "refund_order",
+        0.036
+      ]
+    ],
+    "tools_per_round": [
+      [
+        "tool_search",
+        "query_order",
+        "refund_order",
+        "apply_coupon",
+        "query_points",
+        "change_address",
+        "cancel_order",
+        "query_invoice",
+        "apply_invoice",
+        "query_stock",
+        "recommend_product",
+        "query_warehouse",
+        "submit_review",
+        "query_review",
+        "apply_aftermarket",
+        "query_blacklist",
+        "escalate_human",
+        "query_member"
+      ],
+      [
+        "tool_search",
+        "query_order",
+        "refund_order",
+        "apply_coupon",
+        "query_points",
+        "change_address",
+        "cancel_order",
+        "query_invoice",
+        "apply_invoice",
+        "query_stock",
+        "recommend_product",
+        "query_warehouse",
+        "submit_review",
+        "query_review",
+        "apply_aftermarket",
+        "query_blacklist",
+        "escalate_human",
+        "query_member",
+        "track_logistics",
+        "modify_logistics",
+        "query_delivery_fee"
+      ],
+      [
+        "tool_search",
+        "query_order",
+        "refund_order",
+        "apply_coupon",
+        "query_points",
+        "change_address",
+        "cancel_order",
+        "query_invoice",
+        "apply_invoice",
+        "query_stock",
+        "recommend_product",
+        "query_warehouse",
+        "submit_review",
+        "query_review",
+        "apply_aftermarket",
+        "query_blacklist",
+        "escalate_human",
+        "query_member",
+        "track_logistics",
+        "modify_logistics",
+        "query_delivery_fee"
+      ]
+    ],
+    "tool_search_artifact": [
+      "track_logistics",
+      "modify_logistics",
+      "query_delivery_fee"
+    ],
+    "final": "查询结果如下，但**两处信息对不上**，需要提醒您注意：\n\n| 查询项 | 结果 |\n|---|---|\n| 订单状态 | 已签收，签收人：王小明 |\n| 物流轨迹 | 已从杭州转运中心发出，当前在运输途中，预计明天送达 |\n\n**矛盾点*",
+    "token": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 1201,
+        "completion_tokens": 150,
+        "total_tokens": 1351
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 1657,
+        "completion_tokens": 43,
+        "total_tokens": 1700
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 1730,
+        "completion_tokens": 281,
+        "total_tokens": 2011
+      }
+    ]
+  },
+  "exp4_dispatch": {
+    "tools_per_round": [
+      [
+        "tool_search",
+        "call_tool",
+        "query_order",
+        "refund_order",
+        "apply_coupon",
+        "query_points",
+        "change_address",
+        "cancel_order",
+        "query_invoice",
+        "apply_invoice",
+        "query_stock",
+        "recommend_product",
+        "query_warehouse",
+        "submit_review",
+        "query_review",
+        "apply_aftermarket",
+        "query_blacklist",
+        "escalate_human",
+        "query_member"
+      ],
+      [
+        "tool_search",
+        "call_tool",
+        "query_order",
+        "refund_order",
+        "apply_coupon",
+        "query_points",
+        "change_address",
+        "cancel_order",
+        "query_invoice",
+        "apply_invoice",
+        "query_stock",
+        "recommend_product",
+        "query_warehouse",
+        "submit_review",
+        "query_review",
+        "apply_aftermarket",
+        "query_blacklist",
+        "escalate_human",
+        "query_member"
+      ],
+      [
+        "tool_search",
+        "call_tool",
+        "query_order",
+        "refund_order",
+        "apply_coupon",
+        "query_points",
+        "change_address",
+        "cancel_order",
+        "query_invoice",
+        "apply_invoice",
+        "query_stock",
+        "recommend_product",
+        "query_warehouse",
+        "submit_review",
+        "query_review",
+        "apply_aftermarket",
+        "query_blacklist",
+        "escalate_human",
+        "query_member"
+      ]
+    ],
+    "tool_msgs": [
+      [
+        "tool_search",
+        "success"
+      ],
+      [
+        "query_order",
+        "success"
+      ],
+      [
+        "track_logistics",
+        "success"
+      ]
+    ],
+    "final": "订单 GD20261213 的两个物流来源存在**矛盾**，需要先跟你确认一下：\n\n| 数据来源 | 内容 |\n|---|---|\n| 订单状态 | **已签收**，签收人：王小明 |\n| 物流轨迹 | 已从杭州转运中心发出，**当前在运输"
+  },
+  "exp5_selector": {
+    "tools_per_round": [
+      [
+        "query_order",
+        "track_logistics"
+      ],
+      [
+        "query_order",
+        "track_logistics"
+      ]
+    ],
+    "first_round_tools": [
+      "query_order",
+      "track_logistics"
+    ],
+    "token": [
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 686,
+        "completion_tokens": 13,
+        "total_tokens": 699
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 366,
+        "completion_tokens": 123,
+        "total_tokens": 489
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 686,
+        "completion_tokens": 37,
+        "total_tokens": 723
+      },
+      {
+        "name": "ChatOpenAI",
+        "prompt_tokens": 542,
+        "completion_tokens": 266,
+        "total_tokens": 808
+      }
+    ],
+    "prompt_total": 2280
+  }
+}

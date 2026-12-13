@@ -1,0 +1,71 @@
+{
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "get_order_status",
+        "description": "根据订单号查询订单状态。",
+        "parameters": {
+          "properties": {
+            "order_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id"
+          ],
+          "type": "object"
+        }
+      }
+    }
+  ],
+  "round1_request": [
+    {
+      "role": "user",
+      "content": "帮我查一下订单 A1001 到哪了"
+    }
+  ],
+  "round1_response": {
+    "role": "assistant",
+    "content": "我来帮您查询订单 A1001 的状态。",
+    "tool_calls": [
+      {
+        "id": "call_00_ET_nlos2xrwiMkXXOz29AYO7648",
+        "type": "function",
+        "function": {
+          "name": "get_order_status",
+          "arguments": "{\"order_id\": \"A1001\"}"
+        }
+      }
+    ]
+  },
+  "round2_request": [
+    {
+      "role": "user",
+      "content": "帮我查一下订单 A1001 到哪了"
+    },
+    {
+      "role": "assistant",
+      "tool_calls": [
+        {
+          "type": "function",
+          "id": "call_00_ET_nlos2xrwiMkXXOz29AYO7648",
+          "function": {
+            "name": "get_order_status",
+            "arguments": "{\"order_id\": \"A1001\"}"
+          }
+        }
+      ],
+      "content": "我来帮您查询订单 A1001 的状态。"
+    },
+    {
+      "role": "tool",
+      "tool_call_id": "call_00_ET_nlos2xrwiMkXXOz29AYO7648",
+      "content": "已发货，预计明天送达"
+    }
+  ],
+  "round2_response": {
+    "role": "assistant",
+    "content": "订单 A1001 的查询结果如下：\n\n- **状态**：已发货\n- **预计送达**：明天\n\n您的包裹已经在运输途中，请留意明天的配送信息。如需进一步查询物流详情或修改收货信息，可以随时告诉我。"
+  }
+}

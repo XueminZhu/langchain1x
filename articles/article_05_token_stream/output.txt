@@ -1,0 +1,202 @@
+
+==============================================================
+1. invoke：等模型把话说完，一次给全
+==============================================================
+invoke 总耗时: 2.07s（期间前端一片空白，只能转圈）
+最终回答: '订单 A1001 查询结果：\n\n- **状态**：已发货\n- **预计送达**：明天\n\n**判断结论**：目前物流状态正'
+
+==============================================================
+2. stream_mode='messages'：一个 token 一块，首块来得比你想的早
+==============================================================
+首块(text): 0.42s | 首块(tool_call): 0.46s
+共 169 个文本块, 11 个工具调用分片
+完整回答: '我来帮您查询订单 A1001 的物流状态。订单 A1001：已发货，预计明天送达查询结果如下：\n\n**订单 A1001：已发货，预计明天送达'
+工具参数拼接结果: '{"order_id": "A1001"}'
+
+--- 分片到达时序（节选）---
+  0.42s [text 块] '我来'
+  0.42s [text 块] '帮'
+  0.42s [text 块] '您'
+  0.42s [text 块] '查询'
+  0.44s [text 块] '订单'
+  0.46s [tool_call 块] name=get_order_status
+  0.48s [tool_call 块] args 分片: '{"'
+  0.48s [tool_call 块] args 分片: 'order'
+  0.48s [tool_call 块] args 分片: '_id'
+  0.48s [tool_call 块] args 分片: '"'
+  0.49s [tool_call 块] args 分片: ': "'
+  0.49s [tool_call 块] args 分片: 'A'
+  0.49s [tool_call 块] args 分片: '100'
+  0.49s [tool_call 块] args 分片: '1'
+
+==============================================================
+3. stream_mode='updates'：agent 图每走一步报一次
+==============================================================
+[updates] 节点 model: 新增 ['AIMessage'] -> 调用 ['get_order_status']
+[updates] 节点 tools: 新增 ['ToolMessage']
+[updates] 节点 model: 新增 ['AIMessage']
+>>> model 节点发起工具调用，tools 节点执行并回灌，model 再总结——图的三步，各报一次。
+
+==============================================================
+4. stream_mode='custom'：工具运行中也能发进度
+==============================================================
+[custom] {'progress': '已收到查询请求 A1001'}
+[custom] {'progress': '物流网关已返回'}
+>>> get_stream_writer() 在工具执行过程中写事件，前端进度条有了数据源，
+>>> 不用等工具跑完才知道它在干嘛。
+
+==============================================================
+5. OpenAI 流式格式剖析：delta 分片的原形
+==============================================================
+--- 5.1 工具轮：SSE chunk 的真实演进 ---
+chunk0: delta keys=['role', 'content'] | finish_reason=None
+chunk1: delta keys=['tool_calls'] | tool_call index=0 id=call_00_8KeQGdFJSuN726QvQ9X86776 name=get_order_status args='' | finish_reason=None
+chunk2: delta keys=['tool_calls'] | tool_call index=0 id=None name=None args='{"' | finish_reason=None
+chunk3: delta keys=['tool_calls'] | tool_call index=0 id=None name=None args='order' | finish_reason=None
+chunk4: delta keys=['tool_calls'] | tool_call index=0 id=None name=None args='_id' | finish_reason=None
+chunk5: delta keys=['tool_calls'] | tool_call index=0 id=None name=None args='"' | finish_reason=None
+chunk6: delta keys=['tool_calls'] | tool_call index=0 id=None name=None args=': "' | finish_reason=None
+chunk7: delta keys=['tool_calls'] | tool_call index=0 id=None name=None args='A' | finish_reason=None
+chunk8: delta keys=['tool_calls'] | tool_call index=0 id=None name=None args='100' | finish_reason=None
+chunk9: delta keys=['tool_calls'] | tool_call index=0 id=None name=None args='1' | finish_reason=None
+chunk10: delta keys=['tool_calls'] | tool_call index=0 id=None name=None args='"' | finish_reason=None
+chunk11: delta keys=['tool_calls'] | tool_call index=0 id=None name=None args='}' | finish_reason=None
+chunk12: delta keys=['content'] | finish_reason=tool_calls
+chunk13: data: [DONE]
+
+>>> 三个关键事实：
+    1. role 只在 chunk0 出现一次，之后每块 delta 只带增量内容；
+    2. id 和 name 只在分片首块出现，后续块 id=None、name=None，
+       客户端必须按 index 归并——LangChain 的 tool_call_chunks
+       就是这个归并过程的 Python 化；
+    3. finish_reason='tool_calls' 是轮次判断线：看到它就知道
+       该执行工具了，对应非流式响应里 message.tool_calls 非空。
+
+--- 5.2 reasoner 轮：reasoning_content 也在流里 ---
+finish_reason = stop
+delta 内容类型演进: ['role', 'content', 'reasoning_content'] -> reasoning -> content -> ['content', 'reasoning_content']
+
+>>> 思考内容以 delta.reasoning_content 独立分片，先于正文到达；
+>>> 首块 delta 三个键占位（值都是 None），末块带 finish_reason=stop。
+>>> 对照第 04 篇：非流式里 reasoning_content 与 content 平级，
+>>> 流式里两者也是两条独立分片流——统一视图的块，线上始终是字段。
+
+==============================================================
+6. 方法论与生产场景
+==============================================================
+对照（本机 DeepSeek 实测）：invoke 总耗时 2.07s，期间用户面对空白；
+stream 模式首块 0.42s 就到——用户感知的等待时间从"全程"缩到"首块"。
+
+判断线：前端那个"一个字一个字冒出来"，就是 stream_mode='messages' 的
+text 块按到达顺序拼接，没有任何动画魔法。三种模式各管一层：
+  messages -> token 级：打字机正文、工具参数分片（前端逐片拼 arguments）；
+  updates  -> 节点级：画 agent 执行时间线（model -> tools -> model）；
+  custom   -> 业务级：工具运行中的自定义进度事件。
+
+两个容易踩的坑：
+  1. stream 的块是 AIMessageChunk 不是 AIMessage，tool_calls 要用
+     tool_call_chunks 分片拼，拼完的 arguments 才是完整 JSON；
+  2. 工具执行期间 messages 流是静默的——网关查询这种秒级耗时
+     必须靠 custom 事件补进度，否则前端又是一片空白。
+
+生产场景：客服工作台的打字机正文用 messages；右侧"执行轨迹"面板
+用 updates（模型发起调用、工具执行、模型总结各一格）；查物流、
+查库存这类慢工具，用 custom 推"正在联系网关"的中间进度。三个流
+可以一次订阅（stream_mode=['messages','updates','custom']），
+第 06 篇的订单助手就是这么装的。
+============================================================
+第05篇 trace：token 流（工具轮 + 正文轮）
+============================================================
+
+--- 第 1 轮：发往大模型 ---
+  system_prompt: None
+  可用工具: ['get_order_status']
+  消息数: 1
+    [0] HumanMessage: '帮我查订单 A1001 到哪了，判断要不要转人工'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'get_order_status', 'args': {'order_id': 'A1001'}, 'id': 'call_00_kgBe0nW0ZexVCxdHUYO15729'}]
+
+--- 第 2 轮：发往大模型 ---
+  system_prompt: None
+  可用工具: ['get_order_status']
+  消息数: 3
+    [0] HumanMessage: '帮我查订单 A1001 到哪了，判断要不要转人工'
+    [1] AIMessage: ''  -> 请求调用 ['get_order_status']
+    [2] ToolMessage: '订单 A1001：已发货，预计明天送达'  [回应 call_00_kgBe...]
+  --- 大模型返回 ---
+    content: '订单 A1001 查询结果：\n\n- **状态**：已发货\n- **预计送达**：明天\n\n**判断结论**：目前物流状态正常，有明确的预计送达时间，没有出现异常（'
+    tool_calls: []
+
+--- 第 3 轮：发往大模型 ---
+  system_prompt: None
+  可用工具: ['get_order_status']
+  消息数: 1
+    [0] HumanMessage: '帮我查订单 A1001 到哪了，判断要不要转人工'
+  --- 大模型返回 ---
+    content: '我来帮您查询订单 A1001 的物流状态。'
+    tool_calls: [{'name': 'get_order_status', 'args': {'order_id': 'A1001'}, 'id': 'call_00_3ZKItUsWy9tO6cCwrNwh3000'}]
+
+--- 第 4 轮：发往大模型 ---
+  system_prompt: None
+  可用工具: ['get_order_status']
+  消息数: 3
+    [0] HumanMessage: '帮我查订单 A1001 到哪了，判断要不要转人工'
+    [1] AIMessage: '我来帮您查询订单 A1001 的物流状态。'  -> 请求调用 ['get_order_status']
+    [2] ToolMessage: '订单 A1001：已发货，预计明天送达'  [回应 call_00_3ZKI...]
+  --- 大模型返回 ---
+    content: '查询结果如下：\n\n**订单 A1001：已发货，预计明天送达**\n\n**是否需要转人工：不需要（按当前物流信息判断）**\n\n理由：\n- 订单处于正常运输状态，物'
+    tool_calls: []
+
+--- 第 5 轮：发往大模型 ---
+  system_prompt: None
+  可用工具: ['get_order_status']
+  消息数: 1
+    [0] HumanMessage: '帮我查订单 A1001 到哪了，判断要不要转人工'
+  --- 大模型返回 ---
+    content: '我来帮您查询订单 A1001 的物流状态。'
+    tool_calls: [{'name': 'get_order_status', 'args': {'order_id': 'A1001'}, 'id': 'call_00_d10jdusHYP6DwpgBxcao3815'}]
+
+--- 第 6 轮：发往大模型 ---
+  system_prompt: None
+  可用工具: ['get_order_status']
+  消息数: 3
+    [0] HumanMessage: '帮我查订单 A1001 到哪了，判断要不要转人工'
+    [1] AIMessage: '我来帮您查询订单 A1001 的物流状态。'  -> 请求调用 ['get_order_status']
+    [2] ToolMessage: '订单 A1001：已发货，预计明天送达'  [回应 call_00_d10j...]
+  --- 大模型返回 ---
+    content: '订单 A1001 的查询结果如下：\n\n**物流状态：已发货，预计明天送达**\n\n**是否需要转人工：暂不需要。**\n\n理由：\n- 订单状态正常，已经发货，物流在'
+    tool_calls: []
+
+--- 第 7 轮：发往大模型 ---
+  system_prompt: None
+  可用工具: ['get_order_status']
+  消息数: 1
+    [0] HumanMessage: '帮我查订单 A1001 到哪了，判断要不要转人工'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'get_order_status', 'args': {'order_id': 'A1001'}, 'id': 'call_00_oFxi4n7Gnv47KfR4DPnr1684'}]
+
+--- 第 8 轮：发往大模型 ---
+  system_prompt: None
+  可用工具: ['get_order_status']
+  消息数: 3
+    [0] HumanMessage: '帮我查订单 A1001 到哪了，判断要不要转人工'
+    [1] AIMessage: ''  -> 请求调用 ['get_order_status']
+    [2] ToolMessage: '订单 A1001：已发货，预计明天送达'  [回应 call_00_oFxi...]
+  --- 大模型返回 ---
+    content: '订单 **A1001** 当前状态：**已发货，预计明天送达**。\n\n**是否需要转人工：不需要。** 该订单运输正常，没有异常或延迟迹象，属于常规在途订单。\n'
+    tool_calls: []
+
+  --- token 用量（BaseTracer 官方 trace 通道）---
+    第 1 次: prompt=307 completion=69 total=376
+    第 2 次: prompt=399 completion=141 total=540
+    第 3 次: prompt=None completion=None total=None
+    第 4 次: prompt=None completion=None total=None
+    合计: prompt=706 completion=210 total=916
+
+============================================================
+共 8 轮交互
+============================================================
+
+trace 已存档: trace.json

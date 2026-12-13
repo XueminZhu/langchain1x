@@ -1,0 +1,92 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "sent": {
+        "system_prompt": null,
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "帮我查一下订单 A1001 到哪了"
+          }
+        ],
+        "tools": [
+          {
+            "name": "get_order_status",
+            "description": "根据订单号查询订单状态。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "我来帮您查询订单 A1001 的状态。",
+        "tool_calls": [
+          {
+            "name": "get_order_status",
+            "args": {
+              "order_id": "A1001"
+            },
+            "id": "call_00_ET_nlos2xrwiMkXXOz29AYO7648"
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "sent": {
+        "system_prompt": null,
+        "message_count": 3,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "帮我查一下订单 A1001 到哪了"
+          },
+          {
+            "type": "AIMessage",
+            "content": "我来帮您查询订单 A1001 的状态。",
+            "tool_calls": [
+              {
+                "name": "get_order_status",
+                "args": {
+                  "order_id": "A1001"
+                },
+                "id": "call_00_ET_nlos2xrwiMkXXOz29AYO7648"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "已发货，预计明天送达",
+            "tool_call_id": "call_00_ET_nlos2xrwiMkXXOz29AYO7648"
+          }
+        ],
+        "tools": [
+          {
+            "name": "get_order_status",
+            "description": "根据订单号查询订单状态。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "订单 A1001 的查询结果如下：\n\n- **状态**：已发货\n- **预计送达**：明天\n\n您的包裹已经在运输途中，请留意明天的配送信息。如需进一步查询物流详情或修改收货信息，可以随时告诉我。",
+        "tool_calls": []
+      }
+    }
+  ],
+  "token_usage": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 303,
+      "completion_tokens": 52,
+      "total_tokens": 355
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 373,
+      "completion_tokens": 53,
+      "total_tokens": 426
+    }
+  ]
+}

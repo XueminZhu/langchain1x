@@ -1,0 +1,102 @@
+
+==============================================================
+1. ModelCallLimitMiddleware：run_limit=2 + exit_behavior='end'
+==============================================================
+
+----------------------------------------------
+对照：不挂上限，任务需要几次模型调用
+----------------------------------------------
+[t+1.40s] 会话收尾
+最终回答: 两条信息均已在同一轮查询完成，汇总如下：订单 GD77777777 的收件人是王小明，手机号为 13800138000；该手机号对应的会员等级为黄金会员，于 2020 年注册。
+模型调用次数: 3
+最终消息 response_metadata 的模型名: deepseek-flash
+最终消息 token 用量存在: True
+
+----------------------------------------------
+挂 run_limit=2 + end：第 3 次模型调用前被拦
+----------------------------------------------
+[t+2.26s] 会话收尾
+最后一条消息 type: ai
+最后一条消息 content: Model call limits exceeded: run limit (2/2)
+这条消息 response_metadata: {}
+这条消息 token 用量存在: False
+注：模型被拦前两个工具已真实执行，ToolMessage 数: 2
+  - 订单 GD77777777：收件人王小明，手机 13800138000。
+  - 手机号 13800138000 的会员等级：黄金会员，2020 年注册。
+
+----------------------------------------------
+同一个 agent，exit_behavior='error'：死循环假模型触发异常
+----------------------------------------------
+[t+2.27s] ModelCallLimitExceededError: Model call limits exceeded: run limit (2/2)
+  假模型被调用次数: 2（前 2 次真调，第 3 次前抛异常）
+
+==============================================================
+2. thread_limit：计数跟着 thread 走，跨 invoke 不清零
+==============================================================
+
+----------------------------------------------
+第一次 invoke：3 次模型调用，正好踩满 thread_limit=3
+----------------------------------------------
+[t+3.47s] 会话收尾: 订单 GD77777777 的收件人是王小明，手机号 13800138000；用该手机号查询到的会员等级为黄金会员，2020 年注册。
+state 里的 thread_model_call_count: 3
+state 里的 run_model_call_count: None
+
+----------------------------------------------
+第二次 invoke（同一 thread）：计数 3/3，第 1 次模型调用前直接被拦
+----------------------------------------------
+[t+3.47s] 会话收尾: Model call limits exceeded: thread limit (3/3)
+本轮模型调用次数: 0（还没见到模型就结束了）
+state 里的 thread_model_call_count: 3
+
+==============================================================
+3. ToolCallLimitMiddleware(run_limit=2, continue)：限流后还在空转
+==============================================================
+
+----------------------------------------------
+continue：第 3 轮起工具被拦，但 agent 继续跑，直到 recursion_limit
+----------------------------------------------
+[t+3.50s] GraphRecursionError: Recursion limit of 12 reached without hitting a stop condition. You can increase the limit by setting the `recursion_limit` config key.
+For troubleshooting, visit: https://docs.langchain.com/oss/python/langgraph/errors/GRAPH_RECURSION_LIMIT
+假模型被调用次数: 5（前 2 次工具真执行，后面全是空转）
+注入的 error ToolMessage 数: 3
+第一条注入消息 content: Tool call limit exceeded. Do not make additional tool calls.
+status: error | tool_call_id: call_03
+
+==============================================================
+4. ToolCallLimitMiddleware(run_limit=3, end)：同批 pending 一起陪葬
+==============================================================
+
+----------------------------------------------
+第 3 轮并行发两个 tool_call：A 达到上限 B 超限，整批不执行
+----------------------------------------------
+[t+3.51s] 会话收尾
+假模型被调用次数: 3
+[ToolMessage status=success id=call_01] 关于「第1轮查询」的搜索结果：模拟数据一条。
+[ToolMessage status=success id=call_02] 关于「第2轮查询」的搜索结果：模拟数据一条。
+[ToolMessage status=error id=call_03b] Tool call limit exceeded. Do not make additional tool calls.
+[ToolMessage status=error id=call_03a] Execution stopped before this tool call could run because another tool call in the same batch exceeded the lim
+[AIMessage 注入] Tool call limit reached: run limit exceeded (4/3 calls).
+
+==============================================================
+5. recursion_limit：裸 agent 无 middleware，靠图引擎强杀
+==============================================================
+
+----------------------------------------------
+recursion_limit=6：看看能跑几轮模型调用
+----------------------------------------------
+[t+3.52s] GraphRecursionError: Recursion limit of 6 reached without hitting a stop condition. You can increase the limit by setting the `recursion_limit` config key.
+For troubleshooting, visit: https://docs.langchain.com/oss/python/langgraph/errors/GRAPH_RECURSION_LIMIT
+假模型被调用次数: 3
+换算：每轮对话消耗 2 个 super-step（模型节点 1 步 + 工具节点 1 步）
+create_agent 默认 recursion_limit=9999（factory.py:1902），生产必须自己调低
+
+==============================================================
+6. trace.json 存档
+==============================================================
+已写入 /Users/zhuxuemin/langchain1x/articles/article_12_call_limits/trace.json
+对照对话 token 用量:
+  第 1 次: prompt=390 completion=42 total=432
+  第 2 次: prompt=462 completion=49 total=511
+  第 3 次: prompt=543 completion=52 total=595
+
+总耗时 3.53s

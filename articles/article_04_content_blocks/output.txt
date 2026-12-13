@@ -1,0 +1,159 @@
+
+==============================================================
+1. 一轮真实交互：逐条消息看 content 与 content_blocks
+==============================================================
+[HumanMessage] content = '帮我查订单 A1001 到哪了，判断要不要转人工'
+    block[0] {'type': 'text', 'text': '帮我查订单 A1001 到哪了，判断要不要转人工'}
+[AIMessage] content = '我先查一下订单 A1001 的物流状态。'
+    block[0] {'type': 'text', 'text': '我先查一下订单 A1001 的物流状态。'}
+    block[1] {'type': 'tool_call', 'name': 'get_order_status', 'args': "{'order_id': 'A1001'}", 'id': 'call_00_ET_OPuvJM32Fo70tpWSRyS46917'}
+[ToolMessage] content = '订单 A1001：已发货，预计明天送达'
+    block[0] {'type': 'text', 'text': '订单 A1001：已发货，预计明天送达'}
+[AIMessage] content = '**查询结果：订单 A1001 已发货，预计明天送达。**\n\n**判断：不需要转人工。**\n\n理由：\n- 物流状态正常，包裹在运输途中，并且'
+    block[0] {'type': 'text', 'text': '**查询结果：订单 A1001 已发货，预计明天送达。**\n\n**判断：不需要转人工。**\n\n理由：\n- 物流状'}
+
+>>> 观察点：第 1 条 AIMessage 的块序列 = ['text', 'tool_call']
+>>> content 字段只是 text 块的镜像，tool_call 不在 content 里，
+>>> 要拿全量内容必须走 content_blocks。
+
+==============================================================
+2. reasoning 块：deepseek-reasoner 的思考落在哪
+==============================================================
+[ChatOpenAI + deepseek-reasoner]
+[AIMessage] content = '按普通数值比较，9.9 可以写成 9.90，而 9.90 大于 9.11。\n\n因此，9.9 更大。'
+    block[0] {'type': 'text', 'text': '按普通数值比较，9.9 可以写成 9.90，而 9.90 大于 9.11。\n\n因此，9.9 更大。'}
+    additional_kwargs keys = ['refusal']
+
+[ChatDeepSeek + deepseek-reasoner]
+[AIMessage] content = '比较小数时要按数位对齐：9.11 是 9.11，9.9 是 9.90。  \n小数点后第一位：1 < 9，所以 9.11 < 9.9。  \n\n'
+    block[0] {'type': 'reasoning', 'reasoning': '我们需要回答中文。问题：9.11和9.9谁大？需要先想清楚再回答，最后一句话给结论。必须注意小数比较：9.11 '}
+    block[1] {'type': 'text', 'text': '比较小数时要按数位对齐：9.11 是 9.11，9.9 是 9.90。  \n小数点后第一位：1 < 9，所以 9'}
+
+>>> 观察点：ChatDeepSeek 的块序列 = ['reasoning', 'text']
+>>> reasoning 块在前、text 块在后——先思考后正文，块顺序即时间顺序。
+>>> 同一个端点、同一个响应，通用 ChatOpenAI 直接丢掉 reasoning_content，
+>>> provider 专属字段要 provider 专属模型类才能映射成块。
+
+==============================================================
+3. artifact：不进 content_blocks 的独立属性
+==============================================================
+[ToolMessage]
+[ToolMessage] content = '订单 A1001：已发货，预计明天送达'
+    block[0] {'type': 'text', 'text': '订单 A1001：已发货，预计明天送达'}
+    .artifact = {"raw_payload": {"order_id": "A1001", "status": "shipped", "eta": "2026-12-14", "carrier":...
+
+>>> artifact 没有出现在 content_blocks 里——它是消息的独立字段。
+>>> content（'已发货，预计明天送达'）是给模型读的短摘要，
+>>> artifact（原始报文）是给下游程序用的，不占模型上下文窗口。
+
+==============================================================
+4. OpenAI 标准格式剖析：块 -> 请求体/响应体的原始 JSON
+==============================================================
+--- 4.1 请求体：三种角色消息的 OpenAI 原始形状 ---
+{"role": "user", "content": "帮我查订单 A1001 到哪了，判断要不要转人工"}
+{"role": "assistant", "tool_calls": [{"type": "function", "id": "call_00_ET_OPuvJM32Fo70tpWSRyS46917", "function": {"name": "get_order_status", "arguments": "{\"order_id\": \"A1001\"}"}}], "content": "我先查一下订单 A1001 的物流状态
+{"role": "tool", "tool_call_id": "call_00_ET_OPuvJM32Fo70tpWSRyS46917", "content": "订单 A1001：已发货，预计明天送达"}
+
+>>> 三种角色三种形状：
+    user:     {"role": "user", "content": "字符串"}
+    assistant: content 是字符串 + tool_calls 是数组，两个字段平级
+    tool:     {"role": "tool", "content": 字符串, "tool_call_id": 对应调用 id}
+>>> content_blocks 的块，在请求体里被拆回了这三个字段——块是 LangChain
+>>> 的统一视图，线上一旦出了进程，仍然是这份朴素的 JSON。
+
+--- 4.2 响应体：真实 HTTP 返回的 choices[0].message ---
+message keys = ['role', 'content', 'tool_calls']
+{
+ "role": "assistant",
+ "content": "我先帮你查询订单 A1001 的物流状态。",
+ "tool_calls": [
+  {
+   "index": 0,
+   "id": "call_00_qjINUVNvRudC04td8NFO7708",
+   "type": "function",
+   "function": {
+    "name": "get_order_status",
+    "arguments": "{\"order_id\": \"A1001\"}"
+   }
+  }
+ ]
+}
+
+>>> tool_calls[].function.arguments 是 JSON 字符串，不是对象——
+>>> '{"order_id": "A1001"}' 外面那层引号就是证据。客户端必须自己
+>>> json.loads 才能拿到参数；第 05 篇会看到流式下它按分片逐段到达。
+>>> content（'我先帮你查询…'）和 tool_calls 平级共存，
+>>> 对应上一节块序列里的 [text, tool_call]。
+
+--- 4.3 响应体：reasoner 的 reasoning_content 在哪 ---
+message keys = ['role', 'content', 'reasoning_content']
+reasoning_content = 'We need answer in Chinese. Need handle trick? 9.11 vs 9.9 as dec'...
+content           = '按数值比较，9.9 可以写成 9.90，而 9.90 > 9.11，因此 9.9 更大。  \n结论：9.9 大于 9.11。'...
+
+>>> reasoning_content 是和 content 平级的顶层字段——它不在 content
+>>> 里，也不在什么 choices[0].reasoning 里。OpenAI 标准格式里没有
+>>> 这个字段，是 DeepSeek 的扩展；SDK 转换层漏接它，思考就静默丢失。
+
+>>> 汇总对照表（块 -> 线上字段）：
+    text 块        -> assistant.content / tool.content（字符串）
+    tool_call 块   -> assistant.tool_calls[]（function.name + arguments 字符串）
+    reasoning 块   -> assistant.reasoning_content（DeepSeek 扩展，标准里没有）
+    artifact       -> 不在 message JSON 里。它是 LangChain 在本地
+                      进程内挂在 ToolMessage 上的附加字段，
+                      根本不会发给大模型。
+
+==============================================================
+5. 方法论与生产场景
+==============================================================
+判断线：拿到一条 AIMessage，别直接读 content，先按块分发——
+  要渲染思考过程（折叠面板）  -> 找 type == "reasoning" 的块；
+  要画工具调用时间线          -> 找 type == "tool_call" 的块（name + args + id）；
+  要展示正文                  -> 找 type == "text" 的块；
+  要落库 / 给下游系统用       -> 别翻块，直接读 ToolMessage.artifact。
+
+三个容易踩的坑：
+  1. content 是字符串镜像，只反映 text 块——只读 content 会漏掉
+     tool_call 和 reasoning，这正是很多人调试 agent 时"看不见思考"的原因；
+  2. 通用 ChatOpenAI 会静默丢掉 reasoning_content，不报错、不警告，
+     换 provider 专属模型类（ChatDeepSeek）才有 reasoning 块；
+  3. artifact 不发大模型——想让它进上下文，必须显式写进 content，
+     这是"上下文窗口是稀缺资源"的自觉设计。
+
+生产场景：客服工作台前端按块渲染——reasoning 折叠成"思考中…"面板，
+tool_call 进操作时间线供审计，text 走打字机正文；物流网关的原始报文
+放 artifact，落库系统直接取，不给模型看。这一次请求里，模型只看到
+短摘要，程序拿到全量数据，两边各取所需。
+============================================================
+第04篇 trace：内容块拆解（工具轮）
+============================================================
+
+--- 第 1 轮：发往大模型 ---
+  system_prompt: '调用任何工具前，必须先用一句话向用户说明你要做什么。'
+  可用工具: ['get_order_status']
+  消息数: 1
+    [0] HumanMessage: '帮我查订单 A1001 到哪了，判断要不要转人工'
+  --- 大模型返回 ---
+    content: '我先查一下订单 A1001 的物流状态。'
+    tool_calls: [{'name': 'get_order_status', 'args': {'order_id': 'A1001'}, 'id': 'call_00_ET_OPuvJM32Fo70tpWSRyS46917'}]
+
+--- 第 2 轮：发往大模型 ---
+  system_prompt: '调用任何工具前，必须先用一句话向用户说明你要做什么。'
+  可用工具: ['get_order_status']
+  消息数: 3
+    [0] HumanMessage: '帮我查订单 A1001 到哪了，判断要不要转人工'
+    [1] AIMessage: '我先查一下订单 A1001 的物流状态。'  -> 请求调用 ['get_order_status']
+    [2] ToolMessage: '订单 A1001：已发货，预计明天送达'  [回应 call_00_ET_O...]
+  --- 大模型返回 ---
+    content: '**查询结果：订单 A1001 已发货，预计明天送达。**\n\n**判断：不需要转人工。**\n\n理由：\n- 物流状态正常，包裹在运输途中，并且有明确预计送达时间（'
+    tool_calls: []
+
+  --- token 用量（BaseTracer 官方 trace 通道）---
+    第 1 次: prompt=321 completion=53 total=374
+    第 2 次: prompt=397 completion=203 total=600
+    合计: prompt=718 completion=256 total=974
+
+============================================================
+共 2 轮交互
+============================================================
+
+trace 已存档: trace.json

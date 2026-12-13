@@ -1,0 +1,85 @@
+{
+  "tools_field": [
+    {
+      "name": "get_order_status",
+      "description": "根据订单号查询订单状态。\n\n    Args:\n        order_id: 订单编号，例如 A1001。\n        include_history: 是否附带物流历史。",
+      "parameters": {
+        "properties": {
+          "order_id": {
+            "type": "string"
+          },
+          "include_history": {
+            "default": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "type": "object"
+      }
+    }
+  ],
+  "round1_messages": [
+    {
+      "type": "HumanMessage",
+      "content": "帮我查一下订单 A1001 到哪了"
+    }
+  ],
+  "round1_response": {
+    "content": "我来帮你查询订单 A1001 的状态。",
+    "tool_calls": [
+      {
+        "name": "get_order_status",
+        "args": {
+          "order_id": "A1001",
+          "include_history": true
+        },
+        "id": "call_00_ET_pqz2CfrCUnTvXk4NRSco5852"
+      }
+    ]
+  },
+  "round2_messages": [
+    {
+      "type": "HumanMessage",
+      "content": "帮我查一下订单 A1001 到哪了"
+    },
+    {
+      "type": "AIMessage",
+      "content": "我来帮你查询订单 A1001 的状态。",
+      "tool_calls": [
+        {
+          "name": "get_order_status",
+          "args": {
+            "order_id": "A1001",
+            "include_history": true
+          },
+          "id": "call_00_ET_pqz2CfrCUnTvXk4NRSco5852"
+        }
+      ]
+    },
+    {
+      "type": "ToolMessage",
+      "content": "订单 A1001：已发货，预计明天送达",
+      "tool_call_id": "call_00_ET_pqz2CfrCUnTvXk4NRSco5852"
+    }
+  ],
+  "round2_response": {
+    "content": "查到了！订单 **A1001** 的状态如下：\n\n- **当前状态**：已发货 🚚\n- **预计送达**：明天\n\n系统没有返回更详细的物流轨迹历史，目前只有这一条状态信息。如果你需要更精确的派送进度或具体物流单号，建议联系店铺客服查询，或者你也可以把物流单号发给我，我帮你再看看。\n\n另外如果需要查其他订单，随时告诉我～",
+    "tool_calls": []
+  },
+  "token_usage": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 350,
+      "completion_tokens": 68,
+      "total_tokens": 418
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 441,
+      "completion_tokens": 111,
+      "total_tokens": 552
+    }
+  ]
+}

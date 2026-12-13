@@ -1,0 +1,169 @@
+
+==============================================================
+1. 审计中间件：6 个钩子，全部打点
+==============================================================
+
+==============================================================
+2. 实验一：单中间件的钩子时序（真实运行）
+==============================================================
+用户输入：北京今天天气怎么样，适合跑步吗？
+
+[t+ 0.085s] [审计] before_agent | 会话开始
+[t+ 0.086s] [审计] before_model | 第 1 轮模型请求即将开始
+[t+ 0.086s] [审计] wrap_model_call 进入 | messages=1 条, tools=1 个
+[t+ 1.151s] [审计] wrap_model_call 退出 | 模型响应已拿到
+[t+ 1.152s] [审计] after_model | 本轮模型响应已回到图中
+[t+ 1.153s] [审计] wrap_tool_call 进入 | 工具=get_weather args={'city': '北京'}
+[t+ 1.458s] [审计] wrap_tool_call 退出 | 结果="content='北京 今天晴，22 度，空气质量优' na"
+[t+ 1.459s] [审计] before_model | 第 2 轮模型请求即将开始
+[t+ 1.460s] [审计] wrap_model_call 进入 | messages=3 条, tools=1 个
+[t+ 2.347s] [审计] wrap_model_call 退出 | 模型响应已拿到
+[t+ 2.348s] [审计] after_model | 本轮模型响应已回到图中
+[t+ 2.348s] [审计] after_agent | 会话结束
+
+--- 钩子时序（本次会话真实记录，共 12 行）---
+[t+ 0.085s] [审计] before_agent | 会话开始
+[t+ 0.086s] [审计] before_model | 第 1 轮模型请求即将开始
+[t+ 0.086s] [审计] wrap_model_call 进入 | messages=1 条, tools=1 个
+[t+ 1.151s] [审计] wrap_model_call 退出 | 模型响应已拿到
+[t+ 1.152s] [审计] after_model | 本轮模型响应已回到图中
+[t+ 1.153s] [审计] wrap_tool_call 进入 | 工具=get_weather args={'city': '北京'}
+[t+ 1.458s] [审计] wrap_tool_call 退出 | 结果="content='北京 今天晴，22 度，空气质量优' na"
+[t+ 1.459s] [审计] before_model | 第 2 轮模型请求即将开始
+[t+ 1.460s] [审计] wrap_model_call 进入 | messages=3 条, tools=1 个
+[t+ 2.347s] [审计] wrap_model_call 退出 | 模型响应已拿到
+[t+ 2.348s] [审计] after_model | 本轮模型响应已回到图中
+[t+ 2.348s] [审计] after_agent | 会话结束
+
+--- agent 最终回答 ---
+北京今天晴，22℃，空气质量优，很适合跑步。建议注意防晒、及时补水；如果白天日照较强，可以选择早晨或傍晚跑。
+
+==============================================================
+3. 实验二：两个中间件，before 按列表序，wrap 是洋葱
+==============================================================
+middleware=[A, B]，同样的问题再跑一次（只看钩子行）
+
+[t+ 2.358s] [A] before_agent | 会话开始
+[t+ 2.359s] [B] before_agent | 会话开始
+[t+ 2.359s] [A] before_model | 第 1 轮模型请求即将开始
+[t+ 2.360s] [B] before_model | 第 1 轮模型请求即将开始
+[t+ 2.360s] [A] wrap_model_call 进入 | messages=1 条, tools=1 个
+[t+ 2.360s] [B] wrap_model_call 进入 | messages=1 条, tools=1 个
+[t+ 2.867s] [B] wrap_model_call 退出 | 模型响应已拿到
+[t+ 2.867s] [A] wrap_model_call 退出 | 模型响应已拿到
+[t+ 2.868s] [B] after_model | 本轮模型响应已回到图中
+[t+ 2.869s] [A] after_model | 本轮模型响应已回到图中
+[t+ 2.870s] [A] wrap_tool_call 进入 | 工具=get_weather args={'city': '上海'}
+[t+ 2.870s] [B] wrap_tool_call 进入 | 工具=get_weather args={'city': '上海'}
+[t+ 3.175s] [B] wrap_tool_call 退出 | 结果="content='上海 今天晴，22 度，空气质量优' na"
+[t+ 3.175s] [A] wrap_tool_call 退出 | 结果="content='上海 今天晴，22 度，空气质量优' na"
+[t+ 3.176s] [A] before_model | 第 2 轮模型请求即将开始
+[t+ 3.177s] [B] before_model | 第 2 轮模型请求即将开始
+[t+ 3.177s] [A] wrap_model_call 进入 | messages=3 条, tools=1 个
+[t+ 3.177s] [B] wrap_model_call 进入 | messages=3 条, tools=1 个
+[t+ 3.675s] [B] wrap_model_call 退出 | 模型响应已拿到
+[t+ 3.675s] [A] wrap_model_call 退出 | 模型响应已拿到
+[t+ 3.676s] [B] after_model | 本轮模型响应已回到图中
+[t+ 3.676s] [A] after_model | 本轮模型响应已回到图中
+[t+ 3.677s] [B] after_agent | 会话结束
+[t+ 3.677s] [A] after_agent | 会话结束
+
+--- A 的钩子行 ---
+[t+ 2.358s] [A] before_agent | 会话开始
+[t+ 2.359s] [A] before_model | 第 1 轮模型请求即将开始
+[t+ 2.360s] [A] wrap_model_call 进入 | messages=1 条, tools=1 个
+[t+ 2.867s] [A] wrap_model_call 退出 | 模型响应已拿到
+[t+ 2.869s] [A] after_model | 本轮模型响应已回到图中
+[t+ 2.870s] [A] wrap_tool_call 进入 | 工具=get_weather args={'city': '上海'}
+[t+ 3.175s] [A] wrap_tool_call 退出 | 结果="content='上海 今天晴，22 度，空气质量优' na"
+[t+ 3.176s] [A] before_model | 第 2 轮模型请求即将开始
+[t+ 3.177s] [A] wrap_model_call 进入 | messages=3 条, tools=1 个
+[t+ 3.675s] [A] wrap_model_call 退出 | 模型响应已拿到
+[t+ 3.676s] [A] after_model | 本轮模型响应已回到图中
+[t+ 3.677s] [A] after_agent | 会话结束
+--- B 的钩子行 ---
+[t+ 2.359s] [B] before_agent | 会话开始
+[t+ 2.360s] [B] before_model | 第 1 轮模型请求即将开始
+[t+ 2.360s] [B] wrap_model_call 进入 | messages=1 条, tools=1 个
+[t+ 2.867s] [B] wrap_model_call 退出 | 模型响应已拿到
+[t+ 2.868s] [B] after_model | 本轮模型响应已回到图中
+[t+ 2.870s] [B] wrap_tool_call 进入 | 工具=get_weather args={'city': '上海'}
+[t+ 3.175s] [B] wrap_tool_call 退出 | 结果="content='上海 今天晴，22 度，空气质量优' na"
+[t+ 3.177s] [B] before_model | 第 2 轮模型请求即将开始
+[t+ 3.177s] [B] wrap_model_call 进入 | messages=3 条, tools=1 个
+[t+ 3.675s] [B] wrap_model_call 退出 | 模型响应已拿到
+[t+ 3.676s] [B] after_model | 本轮模型响应已回到图中
+[t+ 3.677s] [B] after_agent | 会话结束
+
+==============================================================
+4. 实验三：middleware 改 system_prompt，trace 取证
+==============================================================
+同一问题第三次（middleware=[合规注入, 审计, trace记录]）
+
+[t+ 3.686s] [审计] before_agent | 会话开始
+[t+ 3.686s] [审计] before_model | 第 1 轮模型请求即将开始
+[t+ 3.687s] [审计] wrap_model_call 进入 | messages=1 条, tools=1 个
+[t+ 4.830s] [审计] wrap_model_call 退出 | 模型响应已拿到
+[t+ 4.831s] [审计] after_model | 本轮模型响应已回到图中
+[t+ 4.832s] [审计] wrap_tool_call 进入 | 工具=get_weather args={'city': '北京'}
+[t+ 5.137s] [审计] wrap_tool_call 退出 | 结果="content='北京 今天晴，22 度，空气质量优' na"
+[t+ 5.138s] [审计] before_model | 第 2 轮模型请求即将开始
+[t+ 5.139s] [审计] wrap_model_call 进入 | messages=3 条, tools=1 个
+[t+ 6.346s] [审计] wrap_model_call 退出 | 模型响应已拿到
+[t+ 6.347s] [审计] after_model | 本轮模型响应已回到图中
+[t+ 6.348s] [审计] after_agent | 会话结束
+============================================================
+第 07 篇 · 中间件注入后的真实请求
+============================================================
+
+--- 第 1 轮：发往大模型 ---
+  system_prompt: '[合规要求] 回答中不得出现具体温度以外的医疗建议；涉及健康判断时必须提示咨询专业机构。'
+  可用工具: ['get_weather']
+  消息数: 1
+    [0] HumanMessage: '北京今天天气怎么样，适合跑步吗？'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'get_weather', 'args': {'city': '北京'}, 'id': 'call_00_GxBclObTAytyzYn9rl3V6462'}]
+
+--- 第 2 轮：发往大模型 ---
+  system_prompt: '[合规要求] 回答中不得出现具体温度以外的医疗建议；涉及健康判断时必须提示咨询专业机构。'
+  可用工具: ['get_weather']
+  消息数: 3
+    [0] HumanMessage: '北京今天天气怎么样，适合跑步吗？'
+    [1] AIMessage: ''  -> 请求调用 ['get_weather']
+    [2] ToolMessage: '北京 今天晴，22 度，空气质量优'  [回应 call_00_GxBc...]
+  --- 大模型返回 ---
+    content: '北京今天：**晴，气温 22 度，空气质量优**。\n\n从天气看，这算是相当适合跑步的一天：\n- 22 度属于比较温和的范围，不算热，也不太冷；\n- 晴天、空气质'
+    tool_calls: []
+
+  --- token 用量（BaseTracer 官方 trace 通道）---
+    第 1 次: prompt=322 completion=106 total=428
+    第 2 次: prompt=451 completion=130 total=581
+    合计: prompt=773 completion=236 total=1009
+
+============================================================
+共 2 轮交互
+============================================================
+
+==============================================================
+5. 回到线上格式：注入内容进请求体后的原形（httpx 直打）
+==============================================================
+请求体 messages[0]（role=system 的原形，middleware 注入的内容就在这）:
+{
+  "role": "system",
+  "content": "[合规要求] 回答中不得出现具体温度以外的医疗建议；涉及健康判断时必须提示咨询专业机构。"
+}
+
+响应 message 顶层 keys: ['content', 'reasoning_content', 'role', 'tool_calls']
+tool_calls: [{'name': 'get_weather', 'args': '{"city": "北京"}'}]
+content 前 80 字: 
+finish_reason: tool_calls
+
+==============================================================
+6. trace.json 存档
+==============================================================
+已写入 trace.json：
+  - hook_timeline_single：单中间件 6 钩子时序（12 行）
+  - hook_timeline_a / _b：双中间件顺序取证
+  - rounds：中间件注入后每轮发给大模型的最终消息
+  - token_usage：BaseTracer 官方 trace 通道的 token 用量

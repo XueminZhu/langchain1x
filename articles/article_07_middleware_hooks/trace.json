@@ -1,0 +1,134 @@
+{
+  "hook_timeline_single": [
+    "[t+ 0.085s] [审计] before_agent | 会话开始",
+    "[t+ 0.086s] [审计] before_model | 第 1 轮模型请求即将开始",
+    "[t+ 0.086s] [审计] wrap_model_call 进入 | messages=1 条, tools=1 个",
+    "[t+ 1.151s] [审计] wrap_model_call 退出 | 模型响应已拿到",
+    "[t+ 1.152s] [审计] after_model | 本轮模型响应已回到图中",
+    "[t+ 1.153s] [审计] wrap_tool_call 进入 | 工具=get_weather args={'city': '北京'}",
+    "[t+ 1.458s] [审计] wrap_tool_call 退出 | 结果=\"content='北京 今天晴，22 度，空气质量优' na\"",
+    "[t+ 1.459s] [审计] before_model | 第 2 轮模型请求即将开始",
+    "[t+ 1.460s] [审计] wrap_model_call 进入 | messages=3 条, tools=1 个",
+    "[t+ 2.347s] [审计] wrap_model_call 退出 | 模型响应已拿到",
+    "[t+ 2.348s] [审计] after_model | 本轮模型响应已回到图中",
+    "[t+ 2.348s] [审计] after_agent | 会话结束"
+  ],
+  "hook_timeline_a": [
+    "[t+ 2.358s] [A] before_agent | 会话开始",
+    "[t+ 2.359s] [A] before_model | 第 1 轮模型请求即将开始",
+    "[t+ 2.360s] [A] wrap_model_call 进入 | messages=1 条, tools=1 个",
+    "[t+ 2.867s] [A] wrap_model_call 退出 | 模型响应已拿到",
+    "[t+ 2.869s] [A] after_model | 本轮模型响应已回到图中",
+    "[t+ 2.870s] [A] wrap_tool_call 进入 | 工具=get_weather args={'city': '上海'}",
+    "[t+ 3.175s] [A] wrap_tool_call 退出 | 结果=\"content='上海 今天晴，22 度，空气质量优' na\"",
+    "[t+ 3.176s] [A] before_model | 第 2 轮模型请求即将开始",
+    "[t+ 3.177s] [A] wrap_model_call 进入 | messages=3 条, tools=1 个",
+    "[t+ 3.675s] [A] wrap_model_call 退出 | 模型响应已拿到",
+    "[t+ 3.676s] [A] after_model | 本轮模型响应已回到图中",
+    "[t+ 3.677s] [A] after_agent | 会话结束"
+  ],
+  "hook_timeline_b": [
+    "[t+ 2.359s] [B] before_agent | 会话开始",
+    "[t+ 2.360s] [B] before_model | 第 1 轮模型请求即将开始",
+    "[t+ 2.360s] [B] wrap_model_call 进入 | messages=1 条, tools=1 个",
+    "[t+ 2.867s] [B] wrap_model_call 退出 | 模型响应已拿到",
+    "[t+ 2.868s] [B] after_model | 本轮模型响应已回到图中",
+    "[t+ 2.870s] [B] wrap_tool_call 进入 | 工具=get_weather args={'city': '上海'}",
+    "[t+ 3.175s] [B] wrap_tool_call 退出 | 结果=\"content='上海 今天晴，22 度，空气质量优' na\"",
+    "[t+ 3.177s] [B] before_model | 第 2 轮模型请求即将开始",
+    "[t+ 3.177s] [B] wrap_model_call 进入 | messages=3 条, tools=1 个",
+    "[t+ 3.675s] [B] wrap_model_call 退出 | 模型响应已拿到",
+    "[t+ 3.676s] [B] after_model | 本轮模型响应已回到图中",
+    "[t+ 3.677s] [B] after_agent | 会话结束"
+  ],
+  "rounds": [
+    {
+      "round": 1,
+      "sent": {
+        "system_prompt": "[合规要求] 回答中不得出现具体温度以外的医疗建议；涉及健康判断时必须提示咨询专业机构。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "北京今天天气怎么样，适合跑步吗？"
+          }
+        ],
+        "tools": [
+          {
+            "name": "get_weather",
+            "description": "查询指定城市今天的天气。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "",
+        "tool_calls": [
+          {
+            "name": "get_weather",
+            "args": {
+              "city": "北京"
+            },
+            "id": "call_00_GxBclObTAytyzYn9rl3V6462"
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "sent": {
+        "system_prompt": "[合规要求] 回答中不得出现具体温度以外的医疗建议；涉及健康判断时必须提示咨询专业机构。",
+        "message_count": 3,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "北京今天天气怎么样，适合跑步吗？"
+          },
+          {
+            "type": "AIMessage",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "get_weather",
+                "args": {
+                  "city": "北京"
+                },
+                "id": "call_00_GxBclObTAytyzYn9rl3V6462"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "北京 今天晴，22 度，空气质量优",
+            "tool_call_id": "call_00_GxBclObTAytyzYn9rl3V6462"
+          }
+        ],
+        "tools": [
+          {
+            "name": "get_weather",
+            "description": "查询指定城市今天的天气。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "北京今天：**晴，气温 22 度，空气质量优**。\n\n从天气看，这算是相当适合跑步的一天：\n- 22 度属于比较温和的范围，不算热，也不太冷；\n- 晴天、空气质量优，能见度和呼吸环境都不错；\n- 需要注意晴天日照较强，跑之前可以考虑一下防晒。\n\n如果打算跑，建议尽量避开正午强日晒时段，跑前跑后注意补水。\n\n如果你有心血管、呼吸道或其他慢性疾病，或者最近身体有不适，能否跑步、跑多大强度，请先咨询医生或专业机构，不要只凭天气自行判断。",
+        "tool_calls": []
+      }
+    }
+  ],
+  "token_usage": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 322,
+      "completion_tokens": 106,
+      "total_tokens": 428
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 451,
+      "completion_tokens": 130,
+      "total_tokens": 581
+    }
+  ]
+}

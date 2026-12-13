@@ -1,0 +1,383 @@
+{
+  "exp1_no_gc": {
+    "profile": [
+      {
+        "round": 1,
+        "model_calls": 2,
+        "prompt_tokens": 1167,
+        "state_messages": 5,
+        "gc_fired": false
+      },
+      {
+        "round": 2,
+        "model_calls": 2,
+        "prompt_tokens": 2095,
+        "state_messages": 10,
+        "gc_fired": false
+      },
+      {
+        "round": 3,
+        "model_calls": 2,
+        "prompt_tokens": 3086,
+        "state_messages": 15,
+        "gc_fired": false
+      },
+      {
+        "round": 4,
+        "model_calls": 2,
+        "prompt_tokens": 3917,
+        "state_messages": 19,
+        "gc_fired": false
+      },
+      {
+        "round": 5,
+        "model_calls": 2,
+        "prompt_tokens": 4648,
+        "state_messages": 24,
+        "gc_fired": false
+      },
+      {
+        "round": 6,
+        "model_calls": 2,
+        "prompt_tokens": 5573,
+        "state_messages": 29,
+        "gc_fired": false
+      }
+    ],
+    "state_messages_final": 29
+  },
+  "exp2_gc_storm": {
+    "label": "风暴",
+    "trigger": 12,
+    "keep": 6,
+    "profile": [
+      {
+        "round": 1,
+        "model_calls": 2,
+        "prompt_tokens": 1134,
+        "state_messages": 5
+      },
+      {
+        "round": 2,
+        "model_calls": 2,
+        "prompt_tokens": 2112,
+        "state_messages": 10
+      },
+      {
+        "round": 3,
+        "model_calls": 3,
+        "prompt_tokens": 4071,
+        "state_messages": 10
+      },
+      {
+        "round": 4,
+        "model_calls": 3,
+        "prompt_tokens": 5058,
+        "state_messages": 9
+      },
+      {
+        "round": 5,
+        "model_calls": 3,
+        "prompt_tokens": 5349,
+        "state_messages": 9
+      },
+      {
+        "round": 6,
+        "model_calls": 3,
+        "prompt_tokens": 5581,
+        "state_messages": 10
+      }
+    ],
+    "gc_events": [
+      {
+        "round": 3,
+        "state_before": 10,
+        "state_after": 10,
+        "first_message_type": "HumanMessage",
+        "first_message_head": "Here is a summary of the conversation to date:\n\n## SESSION INTENT\n\n用户正在查询电商订单的物流状态。首个查询 ORD-20241201-001 已完成并已答复；当前请求是查询订单 **ORD-20241201-002** 的物流进展。\n\n## SUMMA"
+      },
+      {
+        "round": 4,
+        "state_before": 10,
+        "state_after": 9,
+        "first_message_type": "HumanMessage",
+        "first_message_head": "Here is a summary of the conversation to date:\n\n## SESSION INTENT\n\n用户正在批量查询电商订单物流状态，并做订单间对比。已完成 ORD-20241201-001 与 ORD-20241201-002 的查询与答复；当前最新请求是：**查询 ORD-2024"
+      },
+      {
+        "round": 5,
+        "state_before": 9,
+        "state_after": 9,
+        "first_message_type": "HumanMessage",
+        "first_message_head": "Here is a summary of the conversation to date:\n\n## SESSION INTENT\n\n用户正在批量查询电商订单的物流/订单信息并做跨订单对比。已完成 ORD-20241201-001/002/003 的查询与答复。当前最新请求：**查询 ORD-20241201-004，"
+      },
+      {
+        "round": 6,
+        "state_before": 9,
+        "state_after": 10,
+        "first_message_type": "HumanMessage",
+        "first_message_head": "Here is a summary of the conversation to date:\n\n## SESSION INTENT\n\n用户正在批量查询电商订单的物流/订单信息并做跨订单对比。已完成 ORD-20241201-001/002/003/004 的查询与答复。当前最新请求：**查询 ORD-20241201-"
+      }
+    ],
+    "total_prompt_tokens": 23305,
+    "state_messages_final": 10,
+    "track_kept": false
+  },
+  "exp2_gc_tuned": {
+    "label": "常规",
+    "trigger": 18,
+    "keep": 10,
+    "profile": [
+      {
+        "round": 1,
+        "model_calls": 2,
+        "prompt_tokens": 1173,
+        "state_messages": 5
+      },
+      {
+        "round": 2,
+        "model_calls": 2,
+        "prompt_tokens": 2058,
+        "state_messages": 10
+      },
+      {
+        "round": 3,
+        "model_calls": 2,
+        "prompt_tokens": 3005,
+        "state_messages": 15
+      },
+      {
+        "round": 4,
+        "model_calls": 3,
+        "prompt_tokens": 4704,
+        "state_messages": 14
+      },
+      {
+        "round": 5,
+        "model_calls": 3,
+        "prompt_tokens": 5401,
+        "state_messages": 14
+      },
+      {
+        "round": 6,
+        "model_calls": 3,
+        "prompt_tokens": 5943,
+        "state_messages": 12
+      }
+    ],
+    "gc_events": [
+      {
+        "round": 4,
+        "state_before": 15,
+        "state_after": 14,
+        "first_message_type": "HumanMessage",
+        "first_message_head": "Here is a summary of the conversation to date:\n\n## SESSION INTENT\n\n用户希望查询物流状态。已完成查询订单 ORD-20241201-001；当前需要继续查询订单 ORD-20241201-002 的物流进度。\n\n## SUMMARY\n\n- 已查询 ORD"
+      },
+      {
+        "round": 5,
+        "state_before": 14,
+        "state_after": 14,
+        "first_message_type": "HumanMessage",
+        "first_message_head": "Here is a summary of the conversation to date:\n\n## SESSION INTENT\n\n用户正在查询多个订单（ORD-20241201-001/002/003）的物流状态与轨迹信息，并希望进行订单间对比（如发货时间先后）。当前任务：查询 ORD-20241201-003，并"
+      },
+      {
+        "round": 6,
+        "state_before": 14,
+        "state_after": 12,
+        "first_message_type": "HumanMessage",
+        "first_message_head": "Here is a summary of the conversation to date:\n\n## SESSION INTENT\n\n用户正在批量查询订单（ORD-20241201-001/002/003/004）的订单信息与物流轨迹，并希望进行跨订单对比（如发货时间先后、金额高低）。当前任务：查询 ORD-20241"
+      }
+    ],
+    "total_prompt_tokens": 22284,
+    "state_messages_final": 12,
+    "track_kept": false
+  },
+  "exp1_total_prompt_tokens": 20486,
+  "exp2b_context_editing": {
+    "state_hit": true,
+    "sent_hit": true,
+    "state_len": 12
+  },
+  "exp3_faults": {
+    "tool_retry": [
+      {
+        "kind": "model",
+        "ok": true
+      },
+      {
+        "kind": "tool",
+        "ok": false,
+        "error": "ConnectionError"
+      },
+      {
+        "kind": "tool",
+        "ok": false,
+        "error": "ConnectionError"
+      },
+      {
+        "kind": "tool",
+        "ok": true
+      },
+      {
+        "kind": "model",
+        "ok": true
+      }
+    ],
+    "model_retry": [
+      {
+        "kind": "model",
+        "ok": false,
+        "error": "ConnectionError"
+      },
+      {
+        "kind": "model",
+        "ok": true
+      },
+      {
+        "kind": "tool",
+        "ok": true
+      },
+      {
+        "kind": "model",
+        "ok": true
+      }
+    ],
+    "loop_calls": 6
+  },
+  "exp4_full": {
+    "profile": [
+      {
+        "round": 1,
+        "model_calls": 2,
+        "prompt_tokens": 1074,
+        "state_messages": 4,
+        "gc_fired": false
+      },
+      {
+        "round": 2,
+        "model_calls": 2,
+        "prompt_tokens": 1918,
+        "state_messages": 8,
+        "gc_fired": false
+      },
+      {
+        "round": 3,
+        "model_calls": 2,
+        "prompt_tokens": 2744,
+        "state_messages": 13,
+        "gc_fired": false
+      },
+      {
+        "round": 4,
+        "model_calls": 3,
+        "prompt_tokens": 4582,
+        "state_messages": 12,
+        "gc_fired": true
+      },
+      {
+        "round": 5,
+        "model_calls": 2,
+        "prompt_tokens": 3704,
+        "state_messages": 16,
+        "gc_fired": false
+      },
+      {
+        "round": 6,
+        "model_calls": 3,
+        "prompt_tokens": 5818,
+        "state_messages": 14,
+        "gc_fired": true
+      }
+    ],
+    "fault_events": [
+      {
+        "kind": "model",
+        "ok": true
+      },
+      {
+        "kind": "tool",
+        "ok": true
+      },
+      {
+        "kind": "model",
+        "ok": true
+      },
+      {
+        "kind": "model",
+        "ok": true
+      },
+      {
+        "kind": "tool",
+        "ok": true
+      },
+      {
+        "kind": "model",
+        "ok": true
+      },
+      {
+        "kind": "model",
+        "ok": true
+      },
+      {
+        "kind": "tool",
+        "ok": true
+      },
+      {
+        "kind": "tool",
+        "ok": false,
+        "error": "ConnectionError"
+      },
+      {
+        "kind": "tool",
+        "ok": true
+      },
+      {
+        "kind": "model",
+        "ok": true
+      },
+      {
+        "kind": "model",
+        "ok": true
+      },
+      {
+        "kind": "tool",
+        "ok": true
+      },
+      {
+        "kind": "tool",
+        "ok": true
+      },
+      {
+        "kind": "tool",
+        "ok": true
+      },
+      {
+        "kind": "model",
+        "ok": true
+      },
+      {
+        "kind": "model",
+        "ok": true
+      },
+      {
+        "kind": "tool",
+        "ok": true
+      },
+      {
+        "kind": "model",
+        "ok": true
+      },
+      {
+        "kind": "model",
+        "ok": true
+      },
+      {
+        "kind": "tool",
+        "ok": true
+      },
+      {
+        "kind": "model",
+        "ok": true
+      }
+    ]
+  }
+}
