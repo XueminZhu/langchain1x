@@ -1,0 +1,106 @@
+
+======================================================================
+实验一：invoke 停在闸节点门口，返回 __interrupt__
+======================================================================
+invoke 返回字段: ['op', 'approved', '__interrupt__']
+__interrupt__.value : {'op': 'DROP TABLE orders', 'question': '确认执行这条危险操作？'}
+__interrupt__.id    : ed2b328b83525deed29d301d4d3eb932
+此刻 gate 执行日志 : [('enter', 'DROP TABLE orders')]
+
+======================================================================
+实验二：get_state 显示图停在闸节点，快照里能读到待批 value
+======================================================================
+snapshot.next      : ('gate',)
+snapshot.values    : {'op': 'DROP TABLE orders', 'approved': None}
+待批 value 在快照里: {'op': 'DROP TABLE orders', 'question': '确认执行这条危险操作？'}
+
+======================================================================
+实验三：Command(resume=True) 之后，节点从头重跑（关键反转）
+======================================================================
+resume 前日志      : [('enter', 'DROP TABLE orders')]
+resume 后完整日志  : [('enter', 'DROP TABLE orders'), ('enter', 'DROP TABLE orders'), ('resumed', True)]
+resume 返回        : {'op': 'DROP TABLE orders', 'approved': True}
+enter 出现次数     : 2  <- 从第 1 次变成第 2 次，节点从头重跑的铁证
+结论：interrupt() 之前的代码在 resume 时又执行了一遍；副作用必须放在 interrupt 之后
+
+======================================================================
+实验四：不配 checkpointer 时，interrupt 能触发但无法 resume
+======================================================================
+无 checkpointer 首次 invoke: ['op', 'approved', '__interrupt__'] -> 也能返回 __interrupt__
+无 checkpointer resume 报错: RuntimeError: Cannot use Command(resume=...) without checkpointer
+
+======================================================================
+实验五：create_agent + HITL 拦下危险 tool_call（模型侧 trace 取证）
+======================================================================
+第一次 invoke 字段       : ['messages', '__interrupt__']
+HITL 拦下的 action_requests: [{'name': 'run_sql', 'args': {'sql': 'DROP TABLE orders;'}, 'description': "Tool execution requires approval\n\nTool: run_sql\nArgs: {'sql': 'DROP TABLE orders;'}"}]
+模型返回的 tool_calls    : [{'name': 'run_sql', 'args': {'sql': 'DROP TABLE orders;'}, 'id': 'call_00_ZfelVbg20Xnb3u5kCGYg8455'}]
+run_sql 真的执行了吗     : False  <- False 说明闸生效
+resume 后终答            : 这条 SQL 已执行：`DROP TABLE orders;`
+
+结果说明：
+- orders 表的结构和数据已被删除，这个操作无法通过回滚恢复。
+- 如果有依赖该表的视图、外键约
+run_sql 执行结果进消息   : True
+拒绝后 run_sql 是否执行  : False  <- False
+拒绝后终答              : 明白了，删表的操作已被拒绝，我不会执行，`orders` 表保持原样。
+
+如果后续有需要，我可以帮你：
+- 先确认 `orders` 表的数据量、依赖关系（哪些视图/外键引用它）
+
+============================================================
+HITL·官方双通道
+============================================================
+
+--- 第 1 轮：发往大模型 ---
+  system_prompt: '你是运维助手，只说中文。用户要删表或清数据时调用 run_sql；查状态时调用 get_status。'
+  可用工具: ['run_sql', 'get_status']
+  消息数: 1
+    [0] HumanMessage: '把 orders 表删掉'
+  --- 大模型返回 ---
+    content: '我将执行删除操作。请注意，`DROP TABLE` 不可回滚，表结构和数据会全部丢失。'
+    tool_calls: [{'name': 'run_sql', 'args': {'sql': 'DROP TABLE orders;'}, 'id': 'call_00_ZfelVbg20Xnb3u5kCGYg8455'}]
+
+--- 第 2 轮：发往大模型 ---
+  system_prompt: '你是运维助手，只说中文。用户要删表或清数据时调用 run_sql；查状态时调用 get_status。'
+  可用工具: ['run_sql', 'get_status']
+  消息数: 3
+    [0] HumanMessage: '把 orders 表删掉'
+    [1] AIMessage: '我将执行删除操作。请注意，`DROP TABLE` 不可回滚，表结构和数据会全部丢失。'  -> 请求调用 ['run_sql']
+    [2] ToolMessage: 'EXECUTED: DROP TABLE orders;'  [回应 call_00_Zfel...]
+  --- 大模型返回 ---
+    content: '这条 SQL 已执行：`DROP TABLE orders;`\n\n结果说明：\n- orders 表的结构和数据已被删除，这个操作无法通过回滚恢复。\n- 如果有依'
+    tool_calls: []
+
+--- 第 3 轮：发往大模型 ---
+  system_prompt: '你是运维助手，只说中文。用户要删表或清数据时调用 run_sql；查状态时调用 get_status。'
+  可用工具: ['run_sql', 'get_status']
+  消息数: 1
+    [0] HumanMessage: '把 orders 表删掉'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'run_sql', 'args': {'sql': 'DROP TABLE orders;'}, 'id': 'call_00_97yEK7OKTX8Q2BbF42hc9305'}]
+
+--- 第 4 轮：发往大模型 ---
+  system_prompt: '你是运维助手，只说中文。用户要删表或清数据时调用 run_sql；查状态时调用 get_status。'
+  可用工具: ['run_sql', 'get_status']
+  消息数: 3
+    [0] HumanMessage: '把 orders 表删掉'
+    [1] AIMessage: ''  -> 请求调用 ['run_sql']
+    [2] ToolMessage: 'User rejected the tool call for `run_sql` with reason: 不许删表'  [回应 call_00_97yE...]
+  --- 大模型返回 ---
+    content: '明白了，删表的操作已被拒绝，我不会执行，`orders` 表保持原样。\n\n如果后续有需要，我可以帮你：\n- 先确认 `orders` 表的数据量、依赖关系（哪些'
+    tool_calls: []
+
+  --- token 用量（BaseTracer 官方 trace 通道）---
+    第 1 次: prompt=364 completion=304 total=668
+    第 2 次: prompt=689 completion=218 total=907
+    第 3 次: prompt=364 completion=140 total=504
+    第 4 次: prompt=534 completion=113 total=647
+    合计: prompt=1951 completion=775 total=2726
+
+============================================================
+共 4 轮交互
+============================================================
+
+[OK] trace.json 已写入

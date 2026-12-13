@@ -1,0 +1,273 @@
+{
+  "experiment_1_invoke_fields": [
+    "op",
+    "approved",
+    "__interrupt__"
+  ],
+  "experiment_1_interrupt": {
+    "value": {
+      "op": "DROP TABLE orders",
+      "question": "确认执行这条危险操作？"
+    },
+    "id": "ed2b328b83525deed29d301d4d3eb932"
+  },
+  "experiment_1_gate_log": [
+    [
+      "enter",
+      "DROP TABLE orders"
+    ]
+  ],
+  "experiment_2_snapshot": {
+    "next": [
+      "gate"
+    ],
+    "values": "{'op': 'DROP TABLE orders', 'approved': None}"
+  },
+  "experiment_3_gate_log": [
+    [
+      "enter",
+      "DROP TABLE orders"
+    ],
+    [
+      "enter",
+      "DROP TABLE orders"
+    ],
+    [
+      "resumed",
+      true
+    ],
+    [
+      "enter",
+      "DELETE FROM logs"
+    ]
+  ],
+  "experiment_3_enter_count": 2,
+  "experiment_4_no_ckpt": {
+    "first_fields": [
+      "op",
+      "approved",
+      "__interrupt__"
+    ],
+    "resume_error": "RuntimeError: Cannot use Command(resume=...) without checkpointer"
+  },
+  "experiment_5": {
+    "first_fields": [
+      "messages",
+      "__interrupt__"
+    ],
+    "action_requests": [
+      {
+        "name": "run_sql",
+        "args": {
+          "sql": "DROP TABLE orders;"
+        },
+        "description": "Tool execution requires approval\n\nTool: run_sql\nArgs: {'sql': 'DROP TABLE orders;'}"
+      }
+    ],
+    "model_tool_calls": [
+      {
+        "name": "run_sql",
+        "args": {
+          "sql": "DROP TABLE orders;"
+        },
+        "id": "call_00_ZfelVbg20Xnb3u5kCGYg8455"
+      }
+    ],
+    "tool_executed_before_approval": false,
+    "approve_answer": "这条 SQL 已执行：`DROP TABLE orders;`\n\n结果说明：\n- orders 表的结构和数据已被删除，这个操作无法通过回滚恢复。\n- 如果有依赖该表的视图、外键约束或应用代码，相关的查询会开始报错，比如提示「表不存在」。\n\n如果需要，我可以帮你：\n1. 用 `get_status` 查看服务当前状态，确认有没有异常；\n2. 从备份恢复该表，但前提是要有可用的备份，例如通过 mys",
+    "reject_tool_executed": false,
+    "reject_answer": "明白了，删表的操作已被拒绝，我不会执行，`orders` 表保持原样。\n\n如果后续有需要，我可以帮你：\n- 先确认 `orders` 表的数据量、依赖关系（哪些视图/外键引用它）\n- 改用更保守的做法：先重命名为 `orders_bak_日期`，观察一段时间确认无人使用后再处理\n- 或只清理表中符合条件的历史数据（同样会走审批）\n\n需要哪种，告诉我即可。"
+  },
+  "trace_rounds": [
+    {
+      "round": 1,
+      "sent": {
+        "system_prompt": "你是运维助手，只说中文。用户要删表或清数据时调用 run_sql；查状态时调用 get_status。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "把 orders 表删掉"
+          }
+        ],
+        "tools": [
+          {
+            "name": "run_sql",
+            "description": "对数据库执行一条 SQL 语句（危险操作，需人工批准）。"
+          },
+          {
+            "name": "get_status",
+            "description": "查询服务状态（安全操作）。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "我将执行删除操作。请注意，`DROP TABLE` 不可回滚，表结构和数据会全部丢失。",
+        "tool_calls": [
+          {
+            "name": "run_sql",
+            "args": {
+              "sql": "DROP TABLE orders;"
+            },
+            "id": "call_00_ZfelVbg20Xnb3u5kCGYg8455"
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "sent": {
+        "system_prompt": "你是运维助手，只说中文。用户要删表或清数据时调用 run_sql；查状态时调用 get_status。",
+        "message_count": 3,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "把 orders 表删掉"
+          },
+          {
+            "type": "AIMessage",
+            "content": "我将执行删除操作。请注意，`DROP TABLE` 不可回滚，表结构和数据会全部丢失。",
+            "tool_calls": [
+              {
+                "name": "run_sql",
+                "args": {
+                  "sql": "DROP TABLE orders;"
+                },
+                "id": "call_00_ZfelVbg20Xnb3u5kCGYg8455"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "EXECUTED: DROP TABLE orders;",
+            "tool_call_id": "call_00_ZfelVbg20Xnb3u5kCGYg8455"
+          }
+        ],
+        "tools": [
+          {
+            "name": "run_sql",
+            "description": "对数据库执行一条 SQL 语句（危险操作，需人工批准）。"
+          },
+          {
+            "name": "get_status",
+            "description": "查询服务状态（安全操作）。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "这条 SQL 已执行：`DROP TABLE orders;`\n\n结果说明：\n- orders 表的结构和数据已被删除，这个操作无法通过回滚恢复。\n- 如果有依赖该表的视图、外键约束或应用代码，相关的查询会开始报错，比如提示「表不存在」。\n\n如果需要，我可以帮你：\n1. 用 `get_status` 查看服务当前状态，确认有没有异常；\n2. 从备份恢复该表，但前提是要有可用的备份，例如通过 mysqldump 或快照。\n\n需要我做哪一项吗？",
+        "tool_calls": []
+      }
+    },
+    {
+      "round": 3,
+      "sent": {
+        "system_prompt": "你是运维助手，只说中文。用户要删表或清数据时调用 run_sql；查状态时调用 get_status。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "把 orders 表删掉"
+          }
+        ],
+        "tools": [
+          {
+            "name": "run_sql",
+            "description": "对数据库执行一条 SQL 语句（危险操作，需人工批准）。"
+          },
+          {
+            "name": "get_status",
+            "description": "查询服务状态（安全操作）。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "",
+        "tool_calls": [
+          {
+            "name": "run_sql",
+            "args": {
+              "sql": "DROP TABLE orders;"
+            },
+            "id": "call_00_97yEK7OKTX8Q2BbF42hc9305"
+          }
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "sent": {
+        "system_prompt": "你是运维助手，只说中文。用户要删表或清数据时调用 run_sql；查状态时调用 get_status。",
+        "message_count": 3,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "把 orders 表删掉"
+          },
+          {
+            "type": "AIMessage",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "run_sql",
+                "args": {
+                  "sql": "DROP TABLE orders;"
+                },
+                "id": "call_00_97yEK7OKTX8Q2BbF42hc9305"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "User rejected the tool call for `run_sql` with reason: 不许删表",
+            "tool_call_id": "call_00_97yEK7OKTX8Q2BbF42hc9305"
+          }
+        ],
+        "tools": [
+          {
+            "name": "run_sql",
+            "description": "对数据库执行一条 SQL 语句（危险操作，需人工批准）。"
+          },
+          {
+            "name": "get_status",
+            "description": "查询服务状态（安全操作）。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "明白了，删表的操作已被拒绝，我不会执行，`orders` 表保持原样。\n\n如果后续有需要，我可以帮你：\n- 先确认 `orders` 表的数据量、依赖关系（哪些视图/外键引用它）\n- 改用更保守的做法：先重命名为 `orders_bak_日期`，观察一段时间确认无人使用后再处理\n- 或只清理表中符合条件的历史数据（同样会走审批）\n\n需要哪种，告诉我即可。",
+        "tool_calls": []
+      }
+    }
+  ],
+  "token_usage": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 364,
+      "completion_tokens": 304,
+      "total_tokens": 668
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 689,
+      "completion_tokens": 218,
+      "total_tokens": 907
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 364,
+      "completion_tokens": 140,
+      "total_tokens": 504
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 534,
+      "completion_tokens": 113,
+      "total_tokens": 647
+    }
+  ]
+}
