@@ -1,0 +1,142 @@
+
+======================================================================
+实验一：approve，原样批准
+======================================================================
+首次 invoke 字段        : ['messages', '__interrupt__']
+拦下的 action_requests  : [{'name': 'refund_order', 'args': {'order_id': 'A100', 'amount': 999}, 'description': "Tool execution requires approval\n\nTool: refund_order\nArgs: {'order_id': 'A100', 'amount': 999}"}]
+模型返回的 tool_calls   : [{'name': 'refund_order', 'args': {'order_id': 'A100', 'amount': 999}, 'id': 'call_00_WuBreZSxB3EO4NmtgS3K6429'}]
+工具已执行？            : []  <- 空，说明闸在工具执行前
+恢复后工具执行参数      : [{'order_id': 'A100', 'amount': 999}]
+ToolMessage status      : 'success' / 'REFUNDED order=A100 amount=999'
+
+======================================================================
+实验二：edit，审核人把 999 改成 100
+======================================================================
+拦下的 action_requests  : [{'name': 'refund_order', 'args': {'order_id': 'B200', 'amount': 999}, 'description': "Tool execution requires approval\n\nTool: refund_order\nArgs: {'order_id': 'B200', 'amount': 999}"}]
+AI 消息里的 tool_calls  : [{'name': 'refund_order', 'args': {'order_id': 'B200', 'amount': 999}, 'id': 'call_00_dsOwCf4i1r0pvYDh30IZ1498', 'type': 'tool_call'}]  <- 仍是模型的 999
+工具真实执行参数        : [{'order_id': 'B200', 'amount': 100}]  <- 却是审核人的 100
+ToolMessage 开头        : 'Note: a human reviewer replaced this tool call before it ran. The call recorded in your message is the one you produced, not the one that executed. This was intentional and authori'
+模型终答（发现了矛盾）  : 已经为您处理，但需要向您说明一个情况：
+
+- 我提交的退款申请是 **订单 B200、金额 999 元**
+- 系统实际执行的记录是 **订单 B200、退款 100 元**（该笔已成功退款）
+
+也就是说，实际退款金额与客户要求的 999 元不一致，还差 899 元。请您确认后续处理方式：
+
+1. 是否需要我再为订单 B200 补退剩余的 899 元？
+2. 或者这 100 元是经过审批的正确金额，本次退款就到此为止？
+
+请确认后我再继续办理，以免重复退款。
+
+======================================================================
+实验三：reject，工具一次都不执行
+======================================================================
+拦下的 action_requests  : [{'name': 'refund_order', 'args': {'order_id': 'C300', 'amount': 999}, 'description': "Tool execution requires approval\n\nTool: refund_order\nArgs: {'order_id': 'C300', 'amount': 999}"}]
+工具真实执行参数        : []  <- 空，工具没跑
+ToolMessage status      : 'error'
+ToolMessage content     : 'User rejected the tool call for `refund_order` with reason: 金额过大，需主管复核'
+模型终答                : 退款未能办理成功，系统拒绝了本次操作。
+
+**原因：** 退款金额 999 元较大，需要主管复核后才能处理。
+
+**当前状态：** 订单 C300 的 999 元退款申请尚未完成，未发生任何资金变动。
+
+**建议下一步：**
+1. 请主管确认并授权这笔退款，之后再重新提交；
+2. 或者您方便时告知我复核结果，我再为您发起一次退款。
+
+如还有其他问题或需要协助，请随时告诉我。
+
+======================================================================
+实验四：allowed_decisions 限制
+======================================================================
+review_configs          : [{'action_name': 'refund_order', 'allowed_decisions': ['approve', 'reject']}]
+传 edit 的结果          : ValueError: Unexpected human decision: {'type': 'edit', 'edited_action': {'name': 'refund_order', 'args': {'order_id': 'D400', 'amount': 1}}}. Decision type 'edit' is not allowed for tool 'refund_orde
+============================================================
+HITL·三种决策·官方双通道
+============================================================
+
+--- 第 1 轮：发往大模型 ---
+  system_prompt: '你是客服助手，只说中文。用户要求退款时必须调用 refund_order 工具。'
+  可用工具: ['refund_order']
+  消息数: 1
+    [0] HumanMessage: '订单 A100 客户要退款 999 元，请办理'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'refund_order', 'args': {'order_id': 'A100', 'amount': 999}, 'id': 'call_00_WuBreZSxB3EO4NmtgS3K6429'}]
+
+--- 第 2 轮：发往大模型 ---
+  system_prompt: '你是客服助手，只说中文。用户要求退款时必须调用 refund_order 工具。'
+  可用工具: ['refund_order']
+  消息数: 3
+    [0] HumanMessage: '订单 A100 客户要退款 999 元，请办理'
+    [1] AIMessage: ''  -> 请求调用 ['refund_order']
+    [2] ToolMessage: 'REFUNDED order=A100 amount=999'  [回应 call_00_WuBr...]
+  --- 大模型返回 ---
+    content: '已为您办理完成：\n\n- 订单号：A100\n- 退款金额：999 元\n- 退款状态：退款成功\n\n退款将按原支付渠道退回，具体到账时间取决于支付渠道处理速度，通常为'
+    tool_calls: []
+
+--- 第 3 轮：发往大模型 ---
+  system_prompt: '你是客服助手，只说中文。用户要求退款时必须调用 refund_order 工具。'
+  可用工具: ['refund_order']
+  消息数: 1
+    [0] HumanMessage: '订单 B200 客户要退款 999 元，请办理'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'refund_order', 'args': {'order_id': 'B200', 'amount': 999}, 'id': 'call_00_dsOwCf4i1r0pvYDh30IZ1498'}]
+
+--- 第 4 轮：发往大模型 ---
+  system_prompt: '你是客服助手，只说中文。用户要求退款时必须调用 refund_order 工具。'
+  可用工具: ['refund_order']
+  消息数: 3
+    [0] HumanMessage: '订单 B200 客户要退款 999 元，请办理'
+    [1] AIMessage: ''  -> 请求调用 ['refund_order']
+    [2] ToolMessage: 'Note: a human reviewer replaced this tool call before it ran'  [回应 call_00_dsOw...]
+  --- 大模型返回 ---
+    content: '已经为您处理，但需要向您说明一个情况：\n\n- 我提交的退款申请是 **订单 B200、金额 999 元**\n- 系统实际执行的记录是 **订单 B200、退款 '
+    tool_calls: []
+
+--- 第 5 轮：发往大模型 ---
+  system_prompt: '你是客服助手，只说中文。用户要求退款时必须调用 refund_order 工具。'
+  可用工具: ['refund_order']
+  消息数: 1
+    [0] HumanMessage: '订单 C300 客户要退款 999 元，请办理'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'refund_order', 'args': {'order_id': 'C300', 'amount': 999}, 'id': 'call_00_0JOnLkdDi4zT9XsI9FfL1204'}]
+
+--- 第 6 轮：发往大模型 ---
+  system_prompt: '你是客服助手，只说中文。用户要求退款时必须调用 refund_order 工具。'
+  可用工具: ['refund_order']
+  消息数: 3
+    [0] HumanMessage: '订单 C300 客户要退款 999 元，请办理'
+    [1] AIMessage: ''  -> 请求调用 ['refund_order']
+    [2] ToolMessage: 'User rejected the tool call for `refund_order` with reason: '  [回应 call_00_0JOn...]
+  --- 大模型返回 ---
+    content: '退款未能办理成功，系统拒绝了本次操作。\n\n**原因：** 退款金额 999 元较大，需要主管复核后才能处理。\n\n**当前状态：** 订单 C300 的 999 '
+    tool_calls: []
+
+--- 第 7 轮：发往大模型 ---
+  system_prompt: '你是客服助手，只说中文。用户要求退款时必须调用 refund_order 工具。'
+  可用工具: ['refund_order']
+  消息数: 1
+    [0] HumanMessage: '订单 D400 退款 50 元'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'refund_order', 'args': {'order_id': 'D400', 'amount': 50}, 'id': 'call_00_mU9VzDPo21uamgIAbjqC6185'}]
+
+  --- token 用量（BaseTracer 官方 trace 通道）---
+    第 1 次: prompt=340 completion=87 total=427
+    第 2 次: prompt=448 completion=67 total=515
+    第 3 次: prompt=340 completion=75 total=415
+    第 4 次: prompt=507 completion=219 total=726
+    第 5 次: prompt=340 completion=136 total=476
+    第 6 次: prompt=509 completion=167 total=676
+    第 7 次: prompt=335 completion=79 total=414
+    合计: prompt=2819 completion=830 total=3649
+
+============================================================
+共 7 轮交互
+============================================================
+
+[OK] trace.json 已写入
