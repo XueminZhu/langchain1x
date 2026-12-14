@@ -51,5 +51,6 @@
 | 23 | [`article_23_checkpoint_time_travel/`](article_23_checkpoint_time_travel/) | checkpointer 状态快照链；重开是取回快照，回退是换父节点分叉 |
 | 24 | [`article_24_interrupt_approval/`](article_24_interrupt_approval/) | interrupt/resume 危险操作闸门；resume 让节点从头重跑、副作用必须放闸后 |
 | 25 | [`article_25_hitl_decisions/`](article_25_hitl_decisions/) | 审批/编辑/拒绝三种决策；编辑在工具执行时换参数、拒绝补 error 消息 |
+| 26 | [`article_26_subgraph/`](article_26_subgraph/) | 把 create_agent 当节点装进父图；子图内部多轮对父图是一步，快照归父图管 |
 
 所有目录都已本地真跑，数字以各自 `output.txt` 为准。单元四后续文章发布时会继续追加到这里。

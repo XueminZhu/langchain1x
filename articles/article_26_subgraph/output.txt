@@ -1,0 +1,113 @@
+
+======================================================================
+实验一：create_agent 的产物是一张图
+======================================================================
+agent 类型          : CompiledStateGraph
+有 invoke/get_state : True / True
+内部图节点          : ['__start__', 'model', 'tools', '__end__']
+结论：它就是 CompiledStateGraph，能直接 add_node 塞进父图
+
+======================================================================
+实验二：两条分支都真实走过
+======================================================================
+父图节点 : ['__start__', 'classify', 'order_agent', 'general_agent', 'finalize', '__end__']
+
+[订单分支]
+  category        : order
+  route           : done after 4 messages
+  消息序列        : [('HumanMessage', '帮我查订单 A100 的状态'), ('AIMessage', ''), ('ToolMessage', '订单 A100 状态：已发货'), ('AIMessage', '订单 A100 的状态是：已发货。')]
+
+[闲聊分支]
+  category        : general
+  route           : done after 2 messages
+  消息序列        : [('HumanMessage', '今天天气不错'), ('AIMessage', '是的，天气好心情也好！有什么可以帮您的吗？需要查')]
+
+======================================================================
+实验三：父图快照链，子图节点占一个 super-step
+======================================================================
+订单分支快照总数 : 5
+  [0] next=['__start__']  msgs=0  category=None  route=None
+  [1] next=['classify']  msgs=1  category=None  route=None
+  [2] next=['order_agent']  msgs=1  category=order  route=None
+  [3] next=['finalize']  msgs=4  category=order  route=None
+  [4] next=[]  msgs=4  category=order  route=done after 4 messages
+子 agent 节点在快照里出现 : True  <- next=('order_agent',)
+消息数跨越子图节点 : 1 -> 4  (+3，子图内部消息一次性并入)
+
+======================================================================
+实验四：子图自带 saver，却完全没被用到（关键反转）
+======================================================================
+父图完成            : done after 4 messages
+子图 checkpointer   : InMemorySaver
+父图 checkpointer   : InMemorySaver
+是同一个对象吗      : False
+子图 saver 命名空间 : []   <- 空：子图 saver 一次没写
+父图 saver 命名空间 : [('scope-thread-26', 2)]
+子图直接 get_state(thread_id) 消息数 : 0  <- 读不到父图跑出的 4 条
+结论：子图作为节点时由父图统一存快照；子图自己的 saver 是摆设，单独读它读不到东西
+============================================================
+subgraph·官方双通道
+============================================================
+
+--- 第 1 轮：发往大模型 ---
+  system_prompt: '你是客服助手，只说中文。查订单时调用 lookup_order 工具，回答简短。'
+  可用工具: ['lookup_order']
+  消息数: 1
+    [0] HumanMessage: '帮我查订单 A100 的状态'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'lookup_order', 'args': {'order_id': 'A100'}, 'id': 'call_00_XH34DnCL4BCzVRBu0J9e4831'}]
+
+--- 第 2 轮：发往大模型 ---
+  system_prompt: '你是客服助手，只说中文。查订单时调用 lookup_order 工具，回答简短。'
+  可用工具: ['lookup_order']
+  消息数: 3
+    [0] HumanMessage: '帮我查订单 A100 的状态'
+    [1] AIMessage: ''  -> 请求调用 ['lookup_order']
+    [2] ToolMessage: '订单 A100 状态：已发货'  [回应 call_00_XH34...]
+  --- 大模型返回 ---
+    content: '订单 A100 的状态是：已发货。'
+    tool_calls: []
+
+--- 第 3 轮：发往大模型 ---
+  system_prompt: '你是客服助手，只说中文。查订单时调用 lookup_order 工具，回答简短。'
+  可用工具: ['lookup_order']
+  消息数: 1
+    [0] HumanMessage: '今天天气不错'
+  --- 大模型返回 ---
+    content: '是的，天气好心情也好！有什么可以帮您的吗？需要查订单的话，请提供订单号。'
+    tool_calls: []
+
+--- 第 4 轮：发往大模型 ---
+  system_prompt: '你是客服助手，只说中文。查订单时调用 lookup_order 工具，回答简短。'
+  可用工具: ['lookup_order']
+  消息数: 1
+    [0] HumanMessage: '查订单 B200'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'lookup_order', 'args': {'order_id': 'B200'}, 'id': 'call_00_ET_AsNvEgIU1YDRwfO1iAek5106'}]
+
+--- 第 5 轮：发往大模型 ---
+  system_prompt: '你是客服助手，只说中文。查订单时调用 lookup_order 工具，回答简短。'
+  可用工具: ['lookup_order']
+  消息数: 3
+    [0] HumanMessage: '查订单 B200'
+    [1] AIMessage: ''  -> 请求调用 ['lookup_order']
+    [2] ToolMessage: '订单 B200 状态：已发货'  [回应 call_00_ET_A...]
+  --- 大模型返回 ---
+    content: '订单 B200 状态：已发货。'
+    tool_calls: []
+
+  --- token 用量（BaseTracer 官方 trace 通道）---
+    第 1 次: prompt=318 completion=83 total=401
+    第 2 次: prompt=421 completion=11 total=432
+    第 3 次: prompt=314 completion=48 total=362
+    第 4 次: prompt=315 completion=41 total=356
+    第 5 次: prompt=376 completion=10 total=386
+    合计: prompt=1744 completion=193 total=1937
+
+============================================================
+共 5 轮交互
+============================================================
+
+[OK] trace.json 已写入

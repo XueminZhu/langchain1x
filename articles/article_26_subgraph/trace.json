@@ -1,0 +1,330 @@
+{
+  "experiment_1": {
+    "agent_type": "CompiledStateGraph",
+    "has_invoke": true,
+    "has_get_state": true,
+    "internal_nodes": [
+      "__start__",
+      "model",
+      "tools",
+      "__end__"
+    ]
+  },
+  "experiment_2": {
+    "parent_nodes": [
+      "__start__",
+      "classify",
+      "order_agent",
+      "general_agent",
+      "finalize",
+      "__end__"
+    ],
+    "order": {
+      "category": "order",
+      "route": "done after 4 messages",
+      "messages": [
+        [
+          "HumanMessage",
+          "帮我查订单 A100 的状态"
+        ],
+        [
+          "AIMessage",
+          ""
+        ],
+        [
+          "ToolMessage",
+          "订单 A100 状态：已发货"
+        ],
+        [
+          "AIMessage",
+          "订单 A100 的状态是：已发货。"
+        ]
+      ]
+    },
+    "general": {
+      "category": "general",
+      "route": "done after 2 messages",
+      "messages": [
+        [
+          "HumanMessage",
+          "今天天气不错"
+        ],
+        [
+          "AIMessage",
+          "是的，天气好心情也好！有什么可以帮您的吗？需要查订单的话，请提供订单号。"
+        ]
+      ]
+    }
+  },
+  "experiment_3": {
+    "snapshot_count": 5,
+    "steps": [
+      {
+        "i": 0,
+        "next": [
+          "__start__"
+        ],
+        "messages": 0,
+        "route": null,
+        "category": null
+      },
+      {
+        "i": 1,
+        "next": [
+          "classify"
+        ],
+        "messages": 1,
+        "route": null,
+        "category": null
+      },
+      {
+        "i": 2,
+        "next": [
+          "order_agent"
+        ],
+        "messages": 1,
+        "route": null,
+        "category": "order"
+      },
+      {
+        "i": 3,
+        "next": [
+          "finalize"
+        ],
+        "messages": 4,
+        "route": null,
+        "category": "order"
+      },
+      {
+        "i": 4,
+        "next": [],
+        "messages": 4,
+        "route": "done after 4 messages",
+        "category": "order"
+      }
+    ],
+    "sub_agent_step_found": true,
+    "messages_before_sub": 1,
+    "messages_after_sub": 4
+  },
+  "experiment_4": {
+    "route": "done after 4 messages",
+    "sub_checkpointer": "InMemorySaver",
+    "parent_checkpointer": "InMemorySaver",
+    "same_object": false,
+    "sub_saver_namespaces": [],
+    "parent_saver_namespaces": [
+      [
+        "scope-thread-26",
+        2
+      ]
+    ],
+    "sub_direct_get_state_messages": 0
+  },
+  "trace_rounds": [
+    {
+      "round": 1,
+      "sent": {
+        "system_prompt": "你是客服助手，只说中文。查订单时调用 lookup_order 工具，回答简短。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "帮我查订单 A100 的状态"
+          }
+        ],
+        "tools": [
+          {
+            "name": "lookup_order",
+            "description": "按订单号查订单状态。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "",
+        "tool_calls": [
+          {
+            "name": "lookup_order",
+            "args": {
+              "order_id": "A100"
+            },
+            "id": "call_00_XH34DnCL4BCzVRBu0J9e4831"
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "sent": {
+        "system_prompt": "你是客服助手，只说中文。查订单时调用 lookup_order 工具，回答简短。",
+        "message_count": 3,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "帮我查订单 A100 的状态"
+          },
+          {
+            "type": "AIMessage",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "lookup_order",
+                "args": {
+                  "order_id": "A100"
+                },
+                "id": "call_00_XH34DnCL4BCzVRBu0J9e4831"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "订单 A100 状态：已发货",
+            "tool_call_id": "call_00_XH34DnCL4BCzVRBu0J9e4831"
+          }
+        ],
+        "tools": [
+          {
+            "name": "lookup_order",
+            "description": "按订单号查订单状态。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "订单 A100 的状态是：已发货。",
+        "tool_calls": []
+      }
+    },
+    {
+      "round": 3,
+      "sent": {
+        "system_prompt": "你是客服助手，只说中文。查订单时调用 lookup_order 工具，回答简短。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "今天天气不错"
+          }
+        ],
+        "tools": [
+          {
+            "name": "lookup_order",
+            "description": "按订单号查订单状态。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "是的，天气好心情也好！有什么可以帮您的吗？需要查订单的话，请提供订单号。",
+        "tool_calls": []
+      }
+    },
+    {
+      "round": 4,
+      "sent": {
+        "system_prompt": "你是客服助手，只说中文。查订单时调用 lookup_order 工具，回答简短。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "查订单 B200"
+          }
+        ],
+        "tools": [
+          {
+            "name": "lookup_order",
+            "description": "按订单号查订单状态。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "",
+        "tool_calls": [
+          {
+            "name": "lookup_order",
+            "args": {
+              "order_id": "B200"
+            },
+            "id": "call_00_ET_AsNvEgIU1YDRwfO1iAek5106"
+          }
+        ]
+      }
+    },
+    {
+      "round": 5,
+      "sent": {
+        "system_prompt": "你是客服助手，只说中文。查订单时调用 lookup_order 工具，回答简短。",
+        "message_count": 3,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "查订单 B200"
+          },
+          {
+            "type": "AIMessage",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "lookup_order",
+                "args": {
+                  "order_id": "B200"
+                },
+                "id": "call_00_ET_AsNvEgIU1YDRwfO1iAek5106"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "订单 B200 状态：已发货",
+            "tool_call_id": "call_00_ET_AsNvEgIU1YDRwfO1iAek5106"
+          }
+        ],
+        "tools": [
+          {
+            "name": "lookup_order",
+            "description": "按订单号查订单状态。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "订单 B200 状态：已发货。",
+        "tool_calls": []
+      }
+    }
+  ],
+  "token_usage": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 318,
+      "completion_tokens": 83,
+      "total_tokens": 401
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 421,
+      "completion_tokens": 11,
+      "total_tokens": 432
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 314,
+      "completion_tokens": 48,
+      "total_tokens": 362
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 315,
+      "completion_tokens": 41,
+      "total_tokens": 356
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 376,
+      "completion_tokens": 10,
+      "total_tokens": 386
+    }
+  ]
+}
