@@ -1,0 +1,404 @@
+{
+  "article": 27,
+  "label": "refactor-resume·官方双通道",
+  "trace_rounds": [
+    {
+      "round": 1,
+      "sent": {
+        "system_prompt": "你是代码重构规划助手。用 classify_migration 工具判断每个文件的迁移策略，最后用一句话总结。只说中文，简短。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "这批 20 个文件要从 old_sdk 迁到 new_sdk，先判断这 3 个文件的迁移策略：src/mod_00.py、src/mod_01.py、src/mod_02.py。只回答策略，不要推进任务。"
+          }
+        ],
+        "tools": [
+          {
+            "name": "classify_migration",
+            "description": "判断一个文件需要的迁移策略。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "",
+        "tool_calls": [
+          {
+            "name": "classify_migration",
+            "args": {
+              "file": "src/mod_00.py"
+            },
+            "id": "call_00_14AEyqPXgFn8Sje9Ea4C8643"
+          },
+          {
+            "name": "classify_migration",
+            "args": {
+              "file": "src/mod_01.py"
+            },
+            "id": "call_01_XfWUg5Z59qoEbtHICWld8494"
+          },
+          {
+            "name": "classify_migration",
+            "args": {
+              "file": "src/mod_02.py"
+            },
+            "id": "call_02_xf3mrBpAf35xahc3m8X25625"
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "sent": {
+        "system_prompt": "你是代码重构规划助手。用 classify_migration 工具判断每个文件的迁移策略，最后用一句话总结。只说中文，简短。",
+        "message_count": 5,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "这批 20 个文件要从 old_sdk 迁到 new_sdk，先判断这 3 个文件的迁移策略：src/mod_00.py、src/mod_01.py、src/mod_02.py。只回答策略，不要推进任务。"
+          },
+          {
+            "type": "AIMessage",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "classify_migration",
+                "args": {
+                  "file": "src/mod_00.py"
+                },
+                "id": "call_00_14AEyqPXgFn8Sje9Ea4C8643"
+              },
+              {
+                "name": "classify_migration",
+                "args": {
+                  "file": "src/mod_01.py"
+                },
+                "id": "call_01_XfWUg5Z59qoEbtHICWld8494"
+              },
+              {
+                "name": "classify_migration",
+                "args": {
+                  "file": "src/mod_02.py"
+                },
+                "id": "call_02_xf3mrBpAf35xahc3m8X25625"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "rewrite",
+            "tool_call_id": "call_00_14AEyqPXgFn8Sje9Ea4C8643"
+          },
+          {
+            "type": "ToolMessage",
+            "content": "rewrite",
+            "tool_call_id": "call_01_XfWUg5Z59qoEbtHICWld8494"
+          },
+          {
+            "type": "ToolMessage",
+            "content": "rewrite",
+            "tool_call_id": "call_02_xf3mrBpAf35xahc3m8X25625"
+          }
+        ],
+        "tools": [
+          {
+            "name": "classify_migration",
+            "description": "判断一个文件需要的迁移策略。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "三个文件（mod_00、mod_01、mod_02）的迁移策略都是 rewrite。总结：这批文件都需要重写式迁移，不能依靠简单替换。",
+        "tool_calls": []
+      }
+    },
+    {
+      "round": 3,
+      "sent": {
+        "system_prompt": "你是代码重构规划助手。用 classify_migration 工具判断每个文件的迁移策略，最后用一句话总结。只说中文，简短。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "这批 20 个文件要从 old_sdk 迁到 new_sdk，先判断这 3 个文件的迁移策略：src/mod_00.py、src/mod_01.py、src/mod_02.py。只回答策略，不要推进任务。"
+          }
+        ],
+        "tools": [
+          {
+            "name": "classify_migration",
+            "description": "判断一个文件需要的迁移策略。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "",
+        "tool_calls": [
+          {
+            "name": "classify_migration",
+            "args": {
+              "file": "src/mod_00.py"
+            },
+            "id": "call_00_uAgcYjC2zOn8id56Piws9377"
+          },
+          {
+            "name": "classify_migration",
+            "args": {
+              "file": "src/mod_01.py"
+            },
+            "id": "call_01_e7mXrJBSkMqhhxuq2dUy5139"
+          },
+          {
+            "name": "classify_migration",
+            "args": {
+              "file": "src/mod_02.py"
+            },
+            "id": "call_02_PmZeGiVJwXdlEQSVFPQy4164"
+          }
+        ]
+      }
+    },
+    {
+      "round": 4,
+      "sent": {
+        "system_prompt": "你是代码重构规划助手。用 classify_migration 工具判断每个文件的迁移策略，最后用一句话总结。只说中文，简短。",
+        "message_count": 5,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "这批 20 个文件要从 old_sdk 迁到 new_sdk，先判断这 3 个文件的迁移策略：src/mod_00.py、src/mod_01.py、src/mod_02.py。只回答策略，不要推进任务。"
+          },
+          {
+            "type": "AIMessage",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "classify_migration",
+                "args": {
+                  "file": "src/mod_00.py"
+                },
+                "id": "call_00_uAgcYjC2zOn8id56Piws9377"
+              },
+              {
+                "name": "classify_migration",
+                "args": {
+                  "file": "src/mod_01.py"
+                },
+                "id": "call_01_e7mXrJBSkMqhhxuq2dUy5139"
+              },
+              {
+                "name": "classify_migration",
+                "args": {
+                  "file": "src/mod_02.py"
+                },
+                "id": "call_02_PmZeGiVJwXdlEQSVFPQy4164"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "rewrite",
+            "tool_call_id": "call_00_uAgcYjC2zOn8id56Piws9377"
+          },
+          {
+            "type": "ToolMessage",
+            "content": "rewrite",
+            "tool_call_id": "call_01_e7mXrJBSkMqhhxuq2dUy5139"
+          },
+          {
+            "type": "ToolMessage",
+            "content": "rewrite",
+            "tool_call_id": "call_02_PmZeGiVJwXdlEQSVFPQy4164"
+          }
+        ],
+        "tools": [
+          {
+            "name": "classify_migration",
+            "description": "判断一个文件需要的迁移策略。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "三个文件策略已判定：\n\n- src/mod_00.py：rewrite（重写）\n- src/mod_01.py：rewrite（重写）\n- src/mod_02.py：rewrite（重写）\n\n总结：这 3 个文件都需重写以适配 new_sdk，没有可直接沿用的部分。",
+        "tool_calls": []
+      }
+    },
+    {
+      "round": 5,
+      "sent": {
+        "system_prompt": "你是代码重构规划助手。用 classify_migration 工具判断每个文件的迁移策略，最后用一句话总结。只说中文，简短。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "这批 20 个文件要从 old_sdk 迁到 new_sdk，先判断这 3 个文件的迁移策略：src/mod_00.py、src/mod_01.py、src/mod_02.py。只回答策略，不要推进任务。"
+          }
+        ],
+        "tools": [
+          {
+            "name": "classify_migration",
+            "description": "判断一个文件需要的迁移策略。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "",
+        "tool_calls": [
+          {
+            "name": "classify_migration",
+            "args": {
+              "file": "src/mod_00.py"
+            },
+            "id": "call_00_qDFAqPntGNAC9418u9Xb9408"
+          },
+          {
+            "name": "classify_migration",
+            "args": {
+              "file": "src/mod_01.py"
+            },
+            "id": "call_01_RXmShC07Ivs6b4iEkU188705"
+          },
+          {
+            "name": "classify_migration",
+            "args": {
+              "file": "src/mod_02.py"
+            },
+            "id": "call_02_yrLbHyfF0db19C0oBbxm4960"
+          }
+        ]
+      }
+    },
+    {
+      "round": 6,
+      "sent": {
+        "system_prompt": "你是代码重构规划助手。用 classify_migration 工具判断每个文件的迁移策略，最后用一句话总结。只说中文，简短。",
+        "message_count": 5,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "这批 20 个文件要从 old_sdk 迁到 new_sdk，先判断这 3 个文件的迁移策略：src/mod_00.py、src/mod_01.py、src/mod_02.py。只回答策略，不要推进任务。"
+          },
+          {
+            "type": "AIMessage",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "classify_migration",
+                "args": {
+                  "file": "src/mod_00.py"
+                },
+                "id": "call_00_qDFAqPntGNAC9418u9Xb9408"
+              },
+              {
+                "name": "classify_migration",
+                "args": {
+                  "file": "src/mod_01.py"
+                },
+                "id": "call_01_RXmShC07Ivs6b4iEkU188705"
+              },
+              {
+                "name": "classify_migration",
+                "args": {
+                  "file": "src/mod_02.py"
+                },
+                "id": "call_02_yrLbHyfF0db19C0oBbxm4960"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "rewrite",
+            "tool_call_id": "call_00_qDFAqPntGNAC9418u9Xb9408"
+          },
+          {
+            "type": "ToolMessage",
+            "content": "rewrite",
+            "tool_call_id": "call_01_RXmShC07Ivs6b4iEkU188705"
+          },
+          {
+            "type": "ToolMessage",
+            "content": "rewrite",
+            "tool_call_id": "call_02_yrLbHyfF0db19C0oBbxm4960"
+          }
+        ],
+        "tools": [
+          {
+            "name": "classify_migration",
+            "description": "判断一个文件需要的迁移策略。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "三个文件（src/mod_00.py、src/mod_01.py、src/mod_02.py）的迁移策略均为 **rewrite（重写）**；总结：这批文件改动较大，需要按新 SDK 重写实现，而非小幅修补。",
+        "tool_calls": []
+      }
+    }
+  ],
+  "token_usage": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 373,
+      "completion_tokens": 132,
+      "total_tokens": 505
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 539,
+      "completion_tokens": 37,
+      "total_tokens": 576
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 373,
+      "completion_tokens": 130,
+      "total_tokens": 503
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 537,
+      "completion_tokens": 70,
+      "total_tokens": 607
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 373,
+      "completion_tokens": 132,
+      "total_tokens": 505
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 539,
+      "completion_tokens": 55,
+      "total_tokens": 594
+    }
+  ],
+  "evidence": {
+    "crash_breakpoint": {
+      "current": 19,
+      "done": 19,
+      "next": [
+        "transform"
+      ]
+    },
+    "resume": {
+      "current": 20,
+      "done": 20,
+      "plog_total": 20,
+      "plog_unique": 20
+    },
+    "approve": {
+      "deleted": 3,
+      "kept": 0
+    },
+    "reject": {
+      "deleted": 0,
+      "kept": 3
+    },
+    "snapshots": 28
+  }
+}

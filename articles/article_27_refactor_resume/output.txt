@@ -1,0 +1,139 @@
+
+========================================================================
+实验一：装配批处理重构 agent
+========================================================================
+父图节点         : ['__start__', 'scan', 'plan', 'transform', 'delete_gate', 'finalize', '__end__']
+planner 类型     : CompiledStateGraph
+能力来源：23 checkpointer / 24 interrupt-resume / 25 拒绝分支 / 26 子 agent 节点
+
+========================================================================
+实验二：崩在第 20 个文件，从原地接着跑
+========================================================================
+   [CRASH] 处理 src/mod_19.py 抛 RuntimeError（模拟磁盘满）
+首次 invoke 抛出 : RuntimeError: 文件 src/mod_19.py 写入失败：磁盘已满（模拟）
+崩溃断点          : current=19 done=19 event=transformed:src/mod_18.py
+崩溃断点 next     : ('transform',)
+崩溃时 plan 摘要  : 三个文件（mod_00、mod_01、mod_02）的迁移策略都是 rewrite。总结：这批文件都需要重写式迁移，不能依靠简单替换。
+
+恢复：普通 invoke（不带 Command），图从 next 续跑……
+恢复后            : current=20 done=20 event=done
+处理日志          : 共 20 条，唯一 20 条
+前 19 个是否重做  : True （done 列表前缀 == 原始 20 文件的前 19 个）
+反转：崩溃恢复用的是普通 invoke 从 next 续跑，不是 Command(resume)
+
+========================================================================
+实验三：危险删除前 interrupt，approve 才执行
+========================================================================
+返回含 __interrupt__ : True
+暂停值              : {'victim': 'src/mod_04.py.old', 'question': '确认删除旧文件？'}
+暂停时状态          : current=5 next=('delete_gate',)
+暂停时 deleted/kept : 0 / 0
+approve 3 次后 : event=done deleted=3 kept=0
+删除的旧文件        : ['src/mod_04.py.old', 'src/mod_09.py.old', 'src/mod_14.py.old']
+
+========================================================================
+实验四：reject 不删文件，走 kept 分支
+========================================================================
+返回含 __interrupt__ : True
+reject 3 次后  : event=done deleted=0 kept=3
+保留的旧文件        : ['src/mod_04.py.old', 'src/mod_09.py.old', 'src/mod_14.py.old']
+工具执行日志(删除)  : [] —— reject 分支一次都没删
+
+========================================================================
+实验五：time travel 回看快照链，从旧 checkpoint 分叉
+========================================================================
+approve 线程快照数  : 28
+  [0] next=() current=20 done=20 event=done
+  [1] next=('finalize',) current=20 done=20 event=transformed:src/mod_19.py
+  [2] next=('transform',) current=19 done=19 event=transformed:src/mod_18.py
+  [3] next=('transform',) current=18 done=18 event=transformed:src/mod_17.py
+  [4] next=('transform',) current=17 done=17 event=transformed:src/mod_16.py
+  [5] next=('transform',) current=16 done=16 event=transformed:src/mod_15.py
+  [6] next=('transform',) current=15 done=15 event=deleted:src/mod_14.py.old
+取第 4 份快照 checkpoint_id=1f1f7583-f83c-61c4-8016-c4a7c2583d75（当时的 event=transformed:src/mod_16.py）
+旧快照 current=17 done=17 —— 与最新 20 不同
+结论：回退不是撤销，旧快照仍完整可读；换 checkpoint_id 就从那个点分叉
+============================================================
+refactor-resume·官方双通道
+============================================================
+
+--- 第 1 轮：发往大模型 ---
+  system_prompt: '你是代码重构规划助手。用 classify_migration 工具判断每个文件的迁移策略，最后用一句话总结。只说中文，简短。'
+  可用工具: ['classify_migration']
+  消息数: 1
+    [0] HumanMessage: '这批 20 个文件要从 old_sdk 迁到 new_sdk，先判断这 3 个文件的迁移策略：src/mod_00.py'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'classify_migration', 'args': {'file': 'src/mod_00.py'}, 'id': 'call_00_14AEyqPXgFn8Sje9Ea4C8643'}, {'name': 'classify_migration', 'args': {'file': 'src/mod_01.py'}, 'id': 'call_01_XfWUg5Z59qoEbtHICWld8494'}, {'name': 'classify_migration', 'args': {'file': 'src/mod_02.py'}, 'id': 'call_02_xf3mrBpAf35xahc3m8X25625'}]
+
+--- 第 2 轮：发往大模型 ---
+  system_prompt: '你是代码重构规划助手。用 classify_migration 工具判断每个文件的迁移策略，最后用一句话总结。只说中文，简短。'
+  可用工具: ['classify_migration']
+  消息数: 5
+    [0] HumanMessage: '这批 20 个文件要从 old_sdk 迁到 new_sdk，先判断这 3 个文件的迁移策略：src/mod_00.py'
+    [1] AIMessage: ''  -> 请求调用 ['classify_migration', 'classify_migration', 'classify_migration']
+    [2] ToolMessage: 'rewrite'  [回应 call_00_14AE...]
+    [3] ToolMessage: 'rewrite'  [回应 call_01_XfWU...]
+    [4] ToolMessage: 'rewrite'  [回应 call_02_xf3m...]
+  --- 大模型返回 ---
+    content: '三个文件（mod_00、mod_01、mod_02）的迁移策略都是 rewrite。总结：这批文件都需要重写式迁移，不能依靠简单替换。'
+    tool_calls: []
+
+--- 第 3 轮：发往大模型 ---
+  system_prompt: '你是代码重构规划助手。用 classify_migration 工具判断每个文件的迁移策略，最后用一句话总结。只说中文，简短。'
+  可用工具: ['classify_migration']
+  消息数: 1
+    [0] HumanMessage: '这批 20 个文件要从 old_sdk 迁到 new_sdk，先判断这 3 个文件的迁移策略：src/mod_00.py'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'classify_migration', 'args': {'file': 'src/mod_00.py'}, 'id': 'call_00_uAgcYjC2zOn8id56Piws9377'}, {'name': 'classify_migration', 'args': {'file': 'src/mod_01.py'}, 'id': 'call_01_e7mXrJBSkMqhhxuq2dUy5139'}, {'name': 'classify_migration', 'args': {'file': 'src/mod_02.py'}, 'id': 'call_02_PmZeGiVJwXdlEQSVFPQy4164'}]
+
+--- 第 4 轮：发往大模型 ---
+  system_prompt: '你是代码重构规划助手。用 classify_migration 工具判断每个文件的迁移策略，最后用一句话总结。只说中文，简短。'
+  可用工具: ['classify_migration']
+  消息数: 5
+    [0] HumanMessage: '这批 20 个文件要从 old_sdk 迁到 new_sdk，先判断这 3 个文件的迁移策略：src/mod_00.py'
+    [1] AIMessage: ''  -> 请求调用 ['classify_migration', 'classify_migration', 'classify_migration']
+    [2] ToolMessage: 'rewrite'  [回应 call_00_uAgc...]
+    [3] ToolMessage: 'rewrite'  [回应 call_01_e7mX...]
+    [4] ToolMessage: 'rewrite'  [回应 call_02_PmZe...]
+  --- 大模型返回 ---
+    content: '三个文件策略已判定：\n\n- src/mod_00.py：rewrite（重写）\n- src/mod_01.py：rewrite（重写）\n- src/mod_02'
+    tool_calls: []
+
+--- 第 5 轮：发往大模型 ---
+  system_prompt: '你是代码重构规划助手。用 classify_migration 工具判断每个文件的迁移策略，最后用一句话总结。只说中文，简短。'
+  可用工具: ['classify_migration']
+  消息数: 1
+    [0] HumanMessage: '这批 20 个文件要从 old_sdk 迁到 new_sdk，先判断这 3 个文件的迁移策略：src/mod_00.py'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'classify_migration', 'args': {'file': 'src/mod_00.py'}, 'id': 'call_00_qDFAqPntGNAC9418u9Xb9408'}, {'name': 'classify_migration', 'args': {'file': 'src/mod_01.py'}, 'id': 'call_01_RXmShC07Ivs6b4iEkU188705'}, {'name': 'classify_migration', 'args': {'file': 'src/mod_02.py'}, 'id': 'call_02_yrLbHyfF0db19C0oBbxm4960'}]
+
+--- 第 6 轮：发往大模型 ---
+  system_prompt: '你是代码重构规划助手。用 classify_migration 工具判断每个文件的迁移策略，最后用一句话总结。只说中文，简短。'
+  可用工具: ['classify_migration']
+  消息数: 5
+    [0] HumanMessage: '这批 20 个文件要从 old_sdk 迁到 new_sdk，先判断这 3 个文件的迁移策略：src/mod_00.py'
+    [1] AIMessage: ''  -> 请求调用 ['classify_migration', 'classify_migration', 'classify_migration']
+    [2] ToolMessage: 'rewrite'  [回应 call_00_qDFA...]
+    [3] ToolMessage: 'rewrite'  [回应 call_01_RXmS...]
+    [4] ToolMessage: 'rewrite'  [回应 call_02_yrLb...]
+  --- 大模型返回 ---
+    content: '三个文件（src/mod_00.py、src/mod_01.py、src/mod_02.py）的迁移策略均为 **rewrite（重写）**；总结：这批文件改动'
+    tool_calls: []
+
+  --- token 用量（BaseTracer 官方 trace 通道）---
+    第 1 次: prompt=373 completion=132 total=505
+    第 2 次: prompt=539 completion=37 total=576
+    第 3 次: prompt=373 completion=130 total=503
+    第 4 次: prompt=537 completion=70 total=607
+    第 5 次: prompt=373 completion=132 total=505
+    第 6 次: prompt=539 completion=55 total=594
+    合计: prompt=2734 completion=556 total=3290
+
+============================================================
+共 6 轮交互
+============================================================
+
+[OK] trace.json 已写入
