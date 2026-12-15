@@ -54,4 +54,6 @@
 | 26 | [`article_26_subgraph/`](article_26_subgraph/) | 把 create_agent 当节点装进父图；子图内部多轮对父图是一步，快照归父图管 |
 | 27 | [`article_27_refactor_resume/`](article_27_refactor_resume/) | 单元四收官实战：崩在第20文件从断点续跑、危险删除 interrupt 确认、approve/reject 两分支、time travel 回看 |
 
-所有目录都已本地真跑，数字以各自 `output.txt` 为准。单元四（23–27）已收官，单元五起继续追加。
+| 28 | [`article_28_chunking/`](article_28_chunking/) | 单元五开篇：Blob 加载 + 自定义 parser 打 metadata + splitter 切块；切太碎反而召回差，metadata 让答案带出行号 |
+
+所有目录都已本地真跑，数字以各自 `output.txt` 为准。单元四（23–27）已收官，单元五从 28 起继续追加。

@@ -1,0 +1,142 @@
+{
+  "article": 28,
+  "label": "chunking·官方双通道",
+  "trace_rounds": [
+    {
+      "round": 1,
+      "sent": {
+        "system_prompt": "你是代码库问答助手。根据给出的代码片段回答功能与出处，只说中文，简短。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "下面的代码块实现了什么功能？来自哪个文件哪一行？\n来源：article_27_refactor_resume/main.py 第 55 行\n代码：\ndef classify_migration(file: str) -> str:\n    \"\"\"判断一个文件需要的迁移策略。\"\"\"\n    if \"mod_1\" in file or \"mod_2\" in file:\n        return \"rewrite+import\"\n    return \"rewrite\"\n\n\nSYS = (\"你是代码重构规划助手。用 classify_migration 工具判断每个文件的迁移策略，\"\n       \"最后用一句话总结。只说中文，简短。\")\n\n\n# ---------- 任务图状态 ----------"
+          }
+        ],
+        "tools": [],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "该代码块中的 `classify_migration(file)` 函数用于判断一个文件所需的迁移策略：若文件名包含 `mod_1` 或 `mod_2`，返回 `\"rewrite+import\"`，否则返回 `\"rewrite\"`；另外，`SYS` 是一段中文系统提示词，要求助手调用该工具判断每个文件的迁移策略并作一句话总结。\n\n来源：`article_27_refactor_resume/main.py` 第 55 行。",
+        "tool_calls": []
+      }
+    }
+  ],
+  "token_usage": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 181,
+      "completion_tokens": 195,
+      "total_tokens": 376
+    }
+  ],
+  "evidence": {
+    "docs": 25,
+    "sources": [
+      "article_25_hitl_decisions/main.py",
+      "article_26_subgraph/main.py",
+      "article_27_refactor_resume/main.py"
+    ],
+    "chunk_table": [
+      [
+        120,
+        0,
+        318,
+        82,
+        119,
+        true
+      ],
+      [
+        200,
+        0,
+        187,
+        144,
+        199,
+        true
+      ],
+      [
+        200,
+        60,
+        206,
+        147,
+        199,
+        true
+      ],
+      [
+        400,
+        0,
+        105,
+        260,
+        399,
+        true
+      ],
+      [
+        400,
+        80,
+        109,
+        274,
+        399,
+        true
+      ],
+      [
+        800,
+        0,
+        65,
+        424,
+        792,
+        true
+      ]
+    ],
+    "hit_table": [
+      [
+        120,
+        0,
+        1,
+        1,
+        318
+      ],
+      [
+        200,
+        0,
+        1,
+        1,
+        187
+      ],
+      [
+        200,
+        60,
+        1,
+        1,
+        206
+      ],
+      [
+        400,
+        0,
+        2,
+        2,
+        105
+      ],
+      [
+        400,
+        80,
+        2,
+        2,
+        109
+      ],
+      [
+        800,
+        0,
+        2,
+        2,
+        65
+      ]
+    ],
+    "qa": {
+      "source": "article_27_refactor_resume/main.py",
+      "start_line": 55,
+      "answer": "该代码块中的 `classify_migration(file)` 函数用于判断一个文件所需的迁移策略：若文件名包含 `mod_1` 或 `mod_2`，返回 `\"rewrite+import\"`，否则返回 `\"rewrite\"`；另外，`SYS` 是一段中文系统提示词，要求助手调用该工具判断每个文件的迁移策略并作一句话总结。\n\n来源：`article_27_refactor_resume/main.py` 第 55 行。",
+      "source_in_answer": true,
+      "line_in_answer": true
+    }
+  }
+}
