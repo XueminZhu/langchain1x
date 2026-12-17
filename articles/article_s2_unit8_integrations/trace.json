@@ -1,0 +1,121 @@
+{
+  "rounds": [
+    {
+      "round": 1,
+      "sent": {
+        "system_prompt": "你是工具助手，用工具算数或查订单，简短回答。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "算一下 7 加 8，再查订单 123 的状态"
+          }
+        ],
+        "tools": [
+          {
+            "name": "calc",
+            "description": "两数相加。"
+          },
+          {
+            "name": "get_order_status",
+            "description": "按订单号查状态（本地假数据）。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "",
+        "tool_calls": [
+          {
+            "name": "calc",
+            "args": {
+              "a": 7,
+              "b": 8
+            },
+            "id": "call_00_saXfcaXp3jQTY80LYUDg9359"
+          },
+          {
+            "name": "get_order_status",
+            "args": {
+              "order_id": "123"
+            },
+            "id": "call_01_TvBw6eD3eMYhon0oDG8n8377"
+          }
+        ]
+      }
+    },
+    {
+      "round": 2,
+      "sent": {
+        "system_prompt": "你是工具助手，用工具算数或查订单，简短回答。",
+        "message_count": 4,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "算一下 7 加 8，再查订单 123 的状态"
+          },
+          {
+            "type": "AIMessage",
+            "content": "",
+            "tool_calls": [
+              {
+                "name": "calc",
+                "args": {
+                  "a": 7,
+                  "b": 8
+                },
+                "id": "call_00_saXfcaXp3jQTY80LYUDg9359"
+              },
+              {
+                "name": "get_order_status",
+                "args": {
+                  "order_id": "123"
+                },
+                "id": "call_01_TvBw6eD3eMYhon0oDG8n8377"
+              }
+            ]
+          },
+          {
+            "type": "ToolMessage",
+            "content": "15",
+            "tool_call_id": "call_00_saXfcaXp3jQTY80LYUDg9359"
+          },
+          {
+            "type": "ToolMessage",
+            "content": "订单 123 状态：已发货",
+            "tool_call_id": "call_01_TvBw6eD3eMYhon0oDG8n8377"
+          }
+        ],
+        "tools": [
+          {
+            "name": "calc",
+            "description": "两数相加。"
+          },
+          {
+            "name": "get_order_status",
+            "description": "按订单号查状态（本地假数据）。"
+          }
+        ],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "7 + 8 = 15；订单 123 的状态是已发货。",
+        "tool_calls": []
+      }
+    }
+  ],
+  "token_usage": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 382,
+      "completion_tokens": 87,
+      "total_tokens": 469
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 498,
+      "completion_tokens": 18,
+      "total_tokens": 516
+    }
+  ]
+}

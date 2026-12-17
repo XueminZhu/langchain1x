@@ -92,8 +92,8 @@ Agent Evals、LLM-as-judge、pytest、MCP、A2A / ACP / AG-UI，收在一条可�
 - 44 用 A2A 让两个 agent 互相发现并对一次话
 - 45 【实战】改一版代码，一条命令证明没有退步
 
-**单元八 · 集成生态 Integrations（46–52）⬜ 待写**
-chat model / embeddings / vectorstore / document loader / toolkit 各有独立包，换 provider 不改业务代码。
+**单元八 · 集成生态 Integrations（46–52）✅ 已完成（合并篇）**
+chat model / embeddings / vectorstore / document loader / toolkit 各有独立包，换 provider 不改业务代码；本单元合并篇代码见 [`article_s2_unit8_integrations/`](articles/article_s2_unit8_integrations/)。
 - 46 一行 `init_chat_model`，怎么认出 provider 和模型
 - 47 不同厂商的模型，为什么能共用一套 invoke
 - 48 一句话变成固定长度的向量，检索的地基在这

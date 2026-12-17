@@ -58,5 +58,6 @@
 | 28–33 | [`article_s2_unit5_retrieval/`](article_s2_unit5_retrieval/) | 单元五合并篇：关键词 4/6 vs 向量 5/6；重排把 notify.py 顶到第一；judge 3/4；DeepSeek 无 embeddings，用本地 3-gram 哈希向量 |
 | 34–39 | [`article_s2_unit6_deepagents/`](article_s2_unit6_deepagents/) | 单元六合并篇：create_agent 4 节点 vs deep agent 6 节点；SubAgent isolated 主 agent 视角 0 轮；后端与权限绕行 |
 | 40–45 | [`article_s2_unit7_evals/`](article_s2_unit7_evals/) | 单元七合并篇：轨迹四模式、judge 1.0、Rubric 两轮打回达标、MCP 工具契约、pytest 2 passed |
+| 46–52 | [`article_s2_unit8_integrations/`](article_s2_unit8_integrations/) | 单元八合并篇：四家 provider 一套 invoke；换库 top-2 一致；工具包两张 schema；SecretStr + HTTP 200 |
 
-所有目录都已本地真跑，数字以各自 `output.txt` 为准。单元四（23–27）已收官，单元五至七（28–45）已按合并范式闭环。
+所有目录都已本地真跑，数字以各自 `output.txt` 为准。单元四（23–27）已收官，单元五至八（28–52）已按合并范式闭环。
