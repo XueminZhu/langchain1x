@@ -1,0 +1,79 @@
+
+==========================================================================
+单元九合并篇：OpenWiki 与代码库知识（53–60）
+==========================================================================
+
+==========================================================================
+实验一：brief 决定写什么，产物告诉它写成了什么样
+==========================================================================
+brief: A code wiki for this local repository. Prioritize a concise quickstart, architecture overview, source map, key workflows, domain concepts, operations/runbook no...
+markdown 页面: 69
+claims 文件: 61
+manifest 页面: 61
+页面分布: {'(root)': 23, 'reference': 20, 'concepts': 6, 'workflows': 5, 'integrations': 3, 'operations': 2, 'testing': 2}
+AGENTS.md 提及 openwiki 行: ├── openwiki/             # Generated just-in-time evidence index (optional reading)
+关键：brief 是生成指令，manifest/claims 是它落下的可验证产物。
+
+==========================================================================
+实验二：改一处源码，wiki 只更新受影响的页
+==========================================================================
+最近一次 wiki 提交: ed44151685
+变更文件: 52（md=25 claims=25 meta=2）
+  md: openwiki/architecture.md
+  md: openwiki/concepts/callbacks.md
+  md: openwiki/concepts/chat-models.md
+  md: openwiki/concepts/messages.md
+  md: openwiki/concepts/prompts.md
+  md: openwiki/concepts/runnables.md
+  claim: openwiki/.claims/architecture.json
+  claim: openwiki/.claims/concepts/callbacks.json
+  claim: openwiki/.claims/concepts/chat-models.json
+  claim: openwiki/.claims/concepts/messages.json
+关键：更新是局部重写，claims 和页面版本一起变，不是整库重抄。
+
+==========================================================================
+实验三：wiki 里那句话凭什么算数 —— claims 给证据
+==========================================================================
+claim 数: 18
+statement: BaseTool is the abstract base class extending RunnableSerializable that defines the contract for all LangChain tools, requiring na...
+evidence: repo://libs/core/langchain_core/tools/base.py#L433-L495
+源文件存在: True  总行数: 1949  行范围: 433-495
+首行非空: class BaseTool(RunnableSerializable[str | dict[str, Any] | ToolCall, Any]):
+版本字段: pageVersion=sha256:ae072762eb6b3... version=repo-lines-v1:sha256:6a47a...
+关键：一句话挂到具体文件行号与版本哈希，才不是模型凭空总结。
+
+==========================================================================
+实验四：几十页 wiki 怎么看关联 —— 从 index 抽节点图
+==========================================================================
+index 链接: page=23 dir=6
+edges 示例:
+  index.md --> agent-execution.md
+  index.md --> agent-factory.md
+  index.md --> architecture.md
+  index.md --> callbacks.md
+  index.md --> chat-models.md
+  index.md --> ci-workflows.md
+  index.md --> concepts/
+  index.md --> integrations/
+  index.md --> operations/
+  index.md --> reference/
+关键：wiki 自带导航图，agent 不必先读几十页才知道往哪走。
+
+==========================================================================
+实验五：有 wiki 和没 wiki，同一问题差多少
+==========================================================================
+问题: create_agent 最终把 agent 编译成什么？只回答一句，并说出依据页面。
+无 wiki : `create_agent` 最终把 agent 编译成 LangGraph 的已编译 `StateGraph`（compiled graph），依据 LangChain Python 文档的 `create_agent` / Agents 页面。
+有 wiki : `create_agent` 最终会把 agent 编译成一个已编译的 LangGraph 状态机，它会编排模型调用、工具执行与中间件钩子；依据页面《**Agent Factory and create_agent**》的 Overview。
+有 wiki 是否写出页面路径: False
+带页面名: 根据 openwiki/agent-factory.md，`create_agent` 最终将 agent 编译为一个已编译的 LangGraph 状态机（compiled LangGraph state machine）。
+带页面名是否写出路径: True
+  第1次 token: prompt=51 completion=276 total=327
+  第2次 token: prompt=680 completion=160 total=840
+  第3次 token: prompt=691 completion=263 total=954
+关键：wiki 给的不是「更聪明的模型」，是可引用的上下文与明确出处。
+trace 已写入: /Users/zhuxuemin/langchain1x/articles/article_s2_unit9_openwiki/trace.json
+
+==========================================================================
+全部实验完成
+==========================================================================

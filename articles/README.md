@@ -59,5 +59,6 @@
 | 34–39 | [`article_s2_unit6_deepagents/`](article_s2_unit6_deepagents/) | 单元六合并篇：create_agent 4 节点 vs deep agent 6 节点；SubAgent isolated 主 agent 视角 0 轮；后端与权限绕行 |
 | 40–45 | [`article_s2_unit7_evals/`](article_s2_unit7_evals/) | 单元七合并篇：轨迹四模式、judge 1.0、Rubric 两轮打回达标、MCP 工具契约、pytest 2 passed |
 | 46–52 | [`article_s2_unit8_integrations/`](article_s2_unit8_integrations/) | 单元八合并篇：四家 provider 一套 invoke；换库 top-2 一致；工具包两张 schema；SecretStr + HTTP 200 |
+| 53–60 | [`article_s2_unit9_openwiki/`](article_s2_unit9_openwiki/) | 单元九合并篇：61 页 wiki / 61 份 claims；更新 52 文件；claim 落到 base.py#L433-L495；带页面名才有出处 |
 
-所有目录都已本地真跑，数字以各自 `output.txt` 为准。单元四（23–27）已收官，单元五至八（28–52）已按合并范式闭环。
+所有目录都已本地真跑，数字以各自 `output.txt` 为准。单元四（23–27）已收官，单元五至九（28–60）已按合并范式闭环。

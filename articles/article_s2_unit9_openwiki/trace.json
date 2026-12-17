@@ -1,0 +1,23 @@
+{
+  "rounds": [],
+  "token_usage": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 51,
+      "completion_tokens": 276,
+      "total_tokens": 327
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 680,
+      "completion_tokens": 160,
+      "total_tokens": 840
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 691,
+      "completion_tokens": 263,
+      "total_tokens": 954
+    }
+  ]
+}

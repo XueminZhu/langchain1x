@@ -102,8 +102,8 @@ chat model / embeddings / vectorstore / document loader / toolkit 各有独立�
 - 51 密钥怎么进请求又不写死：集成的认证约定
 - 52 【实战】一套 agent 代码，换三个模型厂商各跑一遍
 
-**单元九 · OpenWiki 与代码库知识（53–60）⬜ 待写**
-给代码库生成一份专供 coding agent 当持久上下文的 Markdown wiki，Node 22 可本地跑。
+**单元九 · OpenWiki 与代码库知识（53–60）✅ 已完成（合并篇）**
+给代码库生成一份专供 coding agent 当持久上下文的 Markdown wiki，Node 22 可本地跑；本单元合并篇代码见 [`article_s2_unit9_openwiki/`](articles/article_s2_unit9_openwiki/)。
 - 53 OpenWiki 生成的 wiki，不是给人看的文档
 - 54 改一处源码，wiki 怎么跟着变而不是重写
 - 55 用一份 brief，控制 wiki 到底生成哪些内容
