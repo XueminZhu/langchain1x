@@ -65,8 +65,8 @@ persistence / interrupts / time-travel / subgraphs，用图把 agent 装进去�
 - 26 ✅ agent 只是图里的一个节点，复杂拓扑用父图显式编排
 - 27 ✅ 【实战】重构崩在第20个文件，checkpoint让agent从原地接着跑
 
-**单元五 · 检索与代码库问答（28–33）⬜ 待写**
-从切块建索引到带行号回答的完整链，对应 retrieval / FilesystemFileSearchMiddleware / agentevals。
+**单元五 · 检索与代码库问答（28–33）✅ 已完成（合并篇）**
+从切块建索引到带行号回答的完整链，对应 retrieval / FilesystemFileSearchMiddleware / agentevals；本单元合并篇代码见 [`article_s2_unit5_retrieval/`](articles/article_s2_unit5_retrieval/)。
 - 28 「秒懂我的项目」的背后，是先把代码切块建了索引
 - 29 语义检索多算的那一步，把 top-3 片段召回来
 - 30 宽召回之后再精排，对的文件怎么被顶到前面
@@ -74,8 +74,8 @@ persistence / interrupts / time-travel / subgraphs，用图把 agent 装进去�
 - 32 召回和答案打分，检索评测用 LLM 当裁判
 - 33 【实战】一个会溯源、没把握就转人工的代码库问答助手
 
-**单元六 · 多 agent 与 Deep Agents（34–39）⬜ 待写**
-拆开 Deep Agents 这套 harness：规划、虚拟文件系统、子 agent、长期记忆和技能。
+**单元六 · 多 agent 与 Deep Agents（34–39）✅ 已完成（合并篇）**
+拆开 Deep Agents 这套 harness：规划、虚拟文件系统、子 agent、长期记忆和技能；本单元合并篇代码见 [`article_s2_unit6_deepagents/`](articles/article_s2_unit6_deepagents/)。
 - 34 主 agent 为什么干净：重活被 `task()` 隔离走了
 - 35 并行派三个活，还能中途改主意：异步 subagent
 - 36 多个 agent 分工，靠的是显式路由和交接协议
@@ -83,8 +83,8 @@ persistence / interrupts / time-travel / subgraphs，用图把 agent 装进去�
 - 38 agent 读写的文件，其实是可插拔的后端
 - 39 【实战】一个会规划、派活、写文件的深度研究助手
 
-**单元七 · 评测、协议与产品化（40–45）⬜ 待写**
-Agent Evals、LLM-as-judge、pytest、MCP、A2A / ACP / AG-UI，收在一条可复现的评测流水线。
+**单元七 · 评测、协议与产品化（40–45）✅ 已完成（合并篇）**
+Agent Evals、LLM-as-judge、pytest、MCP、A2A / ACP / AG-UI，收在一条可复现的评测流水线；本单元合并篇代码见 [`article_s2_unit7_evals/`](articles/article_s2_unit7_evals/)。
 - 40 轨迹匹配四种模式：agent 评测评的不只是最终答案
 - 41 把评分标准写进中间件，agent 会自己改到达标
 - 42 用假模型和模拟工具，给 agent 跑一次 pytest

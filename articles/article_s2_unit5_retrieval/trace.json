@@ -1,0 +1,132 @@
+{
+  "article": "s2_unit5_retrieval",
+  "rounds": [
+    {
+      "round": 1,
+      "sent": {
+        "system_prompt": "你是代码库助手。只根据给定片段回答，输出 JSON：{\"answer\": str, \"source\": str, \"line\": int, \"confidence\": float}。confidence 低于 0.6 时 answer 填「没把握，转人工」。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "片段:\n文件: src/retry.py\n起始行: 1\n代码:\ndef exponential_backoff(attempt, base=0.5):\n    \"\"\"指数退避：第 n 次重试的等待秒数。\"\"\"\n    return base * (2 ** attempt)\n\n问题: 指数退避的等待秒数怎么算\n只输出 JSON。"
+          }
+        ],
+        "tools": [],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "{\"answer\": \"等待秒数 = base * (2 ** attempt)，其中 base 默认为 0.5 秒。例如 attempt=0 时为 0.5 秒，attempt=1 时为 1 秒，attempt=2 时为 2 秒，每次重试翻倍。\", \"source\": \"src/retry.py\", \"line\": 3, \"confidence\": 0.95}",
+        "tool_calls": []
+      }
+    },
+    {
+      "round": 2,
+      "sent": {
+        "system_prompt": "你是代码库助手。只根据给定片段回答，输出 JSON：{\"answer\": str, \"source\": str, \"line\": int, \"confidence\": float}。confidence 低于 0.6 时 answer 填「没把握，转人工」。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "片段:\n文件: src/auth.py\n起始行: 1\n代码:\nclass TokenStore:\n    \"\"\"保存与校验访问令牌。\"\"\"\n    def __init__(self):\n        self._tokens = {}\n\n    def issue(self, user):\n        token = \"tk_\" + user\n        self._tokens[token] = user\n        return token\n\n    def verify(self, token):\n        return self._tokens.get(token)\n\n问题: 访问令牌怎么签发和校验\n只输出 JSON。"
+          }
+        ],
+        "tools": [],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "{\"answer\":\"签发：调用 TokenStore.issue(user)，用 \\\"tk_\\\" + user 拼出令牌，并以令牌为键、用户为值存入 self._tokens 字典，然后返回该令牌。校验：调用 TokenStore.verify(token)，直接用 self._tokens.get(token) 查表，命中则返回对应用户，否则返回 None。\",\"source\":\"src/auth.py\",\"line\":6,\"confidence\":0.95}",
+        "tool_calls": []
+      }
+    },
+    {
+      "round": 3,
+      "sent": {
+        "system_prompt": "你是代码库助手。只根据给定片段回答，输出 JSON：{\"answer\": str, \"source\": str, \"line\": int, \"confidence\": float}。confidence 低于 0.6 时 answer 填「没把握，转人工」。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "片段:\n文件: src/checkpoint.py\n起始行: 1\n代码:\nclass Checkpointer:\n    \"\"\"把图的每一步状态存成快照。\"\"\"\n    def save(self, thread_id, state):\n        self._store[(thread_id, len(self._store))] = dict(state)\n\n    def load(self, thread_id):\n        return self._store.get((thread_id, 0))\n\n问题: 把图的每一步状态存成快照\n只输出 JSON。"
+          }
+        ],
+        "tools": [],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "{\"answer\":\"这是 Checkpointer 类的文档字符串说明：Checkpointer 负责把图的每一步状态存成快照。其快照保存逻辑由 save(self, thread_id, state) 实现，把状态字典复制后按 (thread_id, 序号) 存入 self._store；load(self, thread_id) 则只取该 thread_id 下序号 0 的那份快照。\",\"source\":\"src/checkpoint.py\",\"line\":2,\"confidence\":0.82}",
+        "tool_calls": []
+      }
+    },
+    {
+      "round": 4,
+      "sent": {
+        "system_prompt": "你是代码库助手。只根据给定片段回答，输出 JSON：{\"answer\": str, \"source\": str, \"line\": int, \"confidence\": float}。confidence 低于 0.6 时 answer 填「没把握，转人工」。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "片段:\n文件: src/orders.py\n起始行: 1\n代码:\ndef calc_monthly_sales(orders, region):\n    \"\"\"按地区汇总月度销售额。\"\"\"\n    return sum(o[\"amount\"] for o in orders if o[\"region\"] == region)\n\n问题: 按地区汇总月度销售额\n只输出 JSON。"
+          }
+        ],
+        "tools": [],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "{\"answer\": \"由 calc_monthly_sales(orders, region) 函数实现：`sum(o[\\\"amount\\\"] for o in orders if o[\\\"region\\\"] == region)`，即筛选出指定 region 的订单并累加其 amount。\", \"source\": \"src/orders.py\", \"line\": 1, \"confidence\": 0.95}",
+        "tool_calls": []
+      }
+    },
+    {
+      "round": 5,
+      "sent": {
+        "system_prompt": "你是代码库助手。只根据给定片段回答，输出 JSON：{\"answer\": str, \"source\": str, \"line\": int, \"confidence\": float}。confidence 低于 0.6 时 answer 填「没把握，转人工」。",
+        "message_count": 1,
+        "messages": [
+          {
+            "type": "HumanMessage",
+            "content": "片段:\n文件: src/mask.py\n起始行: 1\n代码:\ndef redact_api_key(text):\n    \"\"\"把文本里的 API key 替换成占位符。\"\"\"\n    import re\n    return re.sub(r\"sk-[A-Za-z0-9]+\", \"[REDACTED_API_KEY]\", text)\n\n问题: 文本里的 API key 怎么脱敏\n只输出 JSON。"
+          }
+        ],
+        "tools": [],
+        "tool_choice": null
+      },
+      "received": {
+        "content": "{\"answer\": \"通过 redact_api_key 函数，用正则表达式 r\\\"sk-[A-Za-z0-9]+\\\" 匹配以 sk- 开头、后接字母或数字的 API key，并将其替换成占位符 \\\"[REDACTED_API_KEY]\\\"。\", \"source\": \"src/mask.py\", \"line\": 4, \"confidence\": 0.95}",
+        "tool_calls": []
+      }
+    }
+  ],
+  "token_usage": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 159,
+      "completion_tokens": 147,
+      "total_tokens": 306
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 188,
+      "completion_tokens": 166,
+      "total_tokens": 354
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 183,
+      "completion_tokens": 244,
+      "total_tokens": 427
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 153,
+      "completion_tokens": 116,
+      "total_tokens": 269
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 169,
+      "completion_tokens": 179,
+      "total_tokens": 348
+    }
+  ]
+}

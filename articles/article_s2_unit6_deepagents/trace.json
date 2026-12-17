@@ -1,0 +1,132 @@
+{
+  "article": "s2_unit6_deepagents",
+  "rounds": [],
+  "token_usage": [
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 2837,
+      "completion_tokens": 214,
+      "total_tokens": 3051
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 3077,
+      "completion_tokens": 1316,
+      "total_tokens": 4393
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 2677,
+      "completion_tokens": 94,
+      "total_tokens": 2771
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 2671,
+      "completion_tokens": 303,
+      "total_tokens": 2974
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 2629,
+      "completion_tokens": 276,
+      "total_tokens": 2905
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 3085,
+      "completion_tokens": 120,
+      "total_tokens": 3205
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 2877,
+      "completion_tokens": 87,
+      "total_tokens": 2964
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 3016,
+      "completion_tokens": 101,
+      "total_tokens": 3117
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 2990,
+      "completion_tokens": 123,
+      "total_tokens": 3113
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 3225,
+      "completion_tokens": 104,
+      "total_tokens": 3329
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 3236,
+      "completion_tokens": 152,
+      "total_tokens": 3388
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 3392,
+      "completion_tokens": 232,
+      "total_tokens": 3624
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 3332,
+      "completion_tokens": 468,
+      "total_tokens": 3800
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 3505,
+      "completion_tokens": 2333,
+      "total_tokens": 5838
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 5181,
+      "completion_tokens": 669,
+      "total_tokens": 5850
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 2759,
+      "completion_tokens": 169,
+      "total_tokens": 2928
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 2954,
+      "completion_tokens": 85,
+      "total_tokens": 3039
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 3065,
+      "completion_tokens": 2346,
+      "total_tokens": 5411
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 6794,
+      "completion_tokens": 4301,
+      "total_tokens": 11095
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 11112,
+      "completion_tokens": 61,
+      "total_tokens": 11173
+    },
+    {
+      "name": "ChatOpenAI",
+      "prompt_tokens": 11503,
+      "completion_tokens": 467,
+      "total_tokens": 11970
+    }
+  ]
+}

@@ -55,5 +55,8 @@
 | 27 | [`article_27_refactor_resume/`](article_27_refactor_resume/) | 单元四收官实战：崩在第20文件从断点续跑、危险删除 interrupt 确认、approve/reject 两分支、time travel 回看 |
 
 | 28 | [`article_28_chunking/`](article_28_chunking/) | 单元五开篇：Blob 加载 + 自定义 parser 打 metadata + splitter 切块；切太碎反而召回差，metadata 让答案带出行号 |
+| 28–33 | [`article_s2_unit5_retrieval/`](article_s2_unit5_retrieval/) | 单元五合并篇：关键词 4/6 vs 向量 5/6；重排把 notify.py 顶到第一；judge 3/4；DeepSeek 无 embeddings，用本地 3-gram 哈希向量 |
+| 34–39 | [`article_s2_unit6_deepagents/`](article_s2_unit6_deepagents/) | 单元六合并篇：create_agent 4 节点 vs deep agent 6 节点；SubAgent isolated 主 agent 视角 0 轮；后端与权限绕行 |
+| 40–45 | [`article_s2_unit7_evals/`](article_s2_unit7_evals/) | 单元七合并篇：轨迹四模式、judge 1.0、Rubric 两轮打回达标、MCP 工具契约、pytest 2 passed |
 
-所有目录都已本地真跑，数字以各自 `output.txt` 为准。单元四（23–27）已收官，单元五从 28 起继续追加。
+所有目录都已本地真跑，数字以各自 `output.txt` 为准。单元四（23–27）已收官，单元五至七（28–45）已按合并范式闭环。
