@@ -1,0 +1,483 @@
+
+==========================================================================
+实验一：一句自然语言怎么变成真 SQL
+==========================================================================
+  [run_sql] SELECT region, COUNT(*) AS cnt, SUM(amount) AS total FROM orders WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' GROUP BY region
+  [run_sql] 返回 3 行: [{"region": "华东", "cnt": 2, "total": 28700.0}, {"region": "华北", "cnt": 2, "total": 22500.0}, {"region": "华南", "cnt": 2, "total": 18300.0}]
+  [run_sql] SELECT DISTINCT region FROM orders
+  [run_sql] 返回 3 行: [{"region": "华东"}, {"region": "华南"}, {"region": "华北"}]
+  [run_sql] SELECT order_id, amount, order_date, status, customer_id, product FROM orders WHERE region = '华东' AND order_date >= '2026-11-01' AND order_date < '2026-12-01' ORDER BY order_date
+  [run_sql] 返回 2 行: [{"order_id": 3, "amount": 21400.0, "order_date": "2026-11-03", "status": "已完成", "customer_id": 101, "product": "专业版"}, {"order_id": 4, "amount": 7300.0, "order_date": "2026-11-21", "status": "已完成", "customer_id": 103, "product": "标准版"}]
+模型生成的 SQL : SELECT region, COUNT(*) AS cnt, SUM(amount) AS total FROM orders WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' GROUP BY region
+真实执行结果   : [{'total': 28700.0}]
+最终回答       : **2026 年 11 月华东地区销售总额：28,700 元**
+
+明细如下，共 2 笔订单，状态均为“已完成”：
+
+| order_id | 下单日期 | 产品 | 金额 |
+|---|---|---|---|
+| 3 | 2026-11-03 | 专业版 | 21,400 |
+| 4 | 2026-11-21 | 
+关键：模型只负责写 SQL 字符串，执行与权限始终在我们手里。
+
+==========================================================================
+实验二：表结构塞进提示词，还是让工具按需去取
+==========================================================================
+  [run_sql] SELECT region, COUNT(*) AS cnt, ROUND(SUM(amount), 2) AS total_amount FROM orders WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' GROUP BY region ORDER BY total_amount DESC
+  [run_sql] 返回 3 行: [{"region": "华东", "cnt": 2, "total_amount": 28700.0}, {"region": "华北", "cnt": 2, "total_amount": 22500.0}, {"region": "华南", "cnt": 2, "total_amount": 18300.0}]
+  [run_sql] SELECT COUNT(*) AS archive_rows, MIN(order_date) AS min_d, MAX(order_date) AS max_d FROM orders_archive
+  [run_sql] 返回 1 行: [{"archive_rows": 3, "min_d": "2023-05-01", "max_d": "2026-09-02"}]
+  [run_sql] SELECT order_id, region, amount, order_date, status, product FROM orders WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' ORDER BY region, order_id
+  [run_sql] 返回 6 行: [{"order_id": 3, "region": "华东", "amount": 21400.0, "order_date": "2026-11-03", "status": "已完成", "product": "专业版"}, {"order_id": 4, "region": "华东", "amount": 7300.0, "order_date": "2026-11-21", "status": "已完成", "product": "标准版"}, {"order_id": 11, "region": "华北", "amount": 18300.0, "order_date": "2026-11-14", "status": "已完成", "product": "专业版"}, {"order_id": 12, "region": "华北", "amount": 4200.0, "order_date": "2026-11-29", "status": "已完成", "product": "标准版"}]
+[A 全量注入] system_prompt 字符数: 329
+[A 全量注入] 工具列表: ['run_sql']
+[A 全量注入] 模型写的 SQL: SELECT region, COUNT(*) AS cnt, ROUND(SUM(amount), 2) AS total_amount FROM orders WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' GROUP BY region ORDER BY total_amount DESC
+[A 全量注入] 回答: **2026 年 11 月各地区订单总额（按总额从高到低）**
+
+| 排名 | 地区 | 订单数 | 订单总额 |
+|---|---|---|---|
+| 1 | 华东 | 2 | 28,700.00 |
+| 2 | 华北 | 2 | 22
+  [run_sql] SELECT status, COUNT(*) AS n, MIN(order_date), MAX(order_date) FROM orders GROUP BY status
+  [run_sql] 返回 2 行: [{"status": "已完成", "n": 11, "MIN(order_date)": "2025-11-06", "MAX(order_date)": "2026-11-29"}, {"status": "待发货", "n": 1, "MIN(order_date)": "2026-11-27", "MAX(order_date)": "2026-11-27"}]
+  [run_sql] SELECT 'orders' AS tbl, MIN(order_date) AS min_d, MAX(order_date) AS max_d, COUNT(*) AS n FROM orders
+UNION ALL
+SELECT 'orders_archive', MIN(order_date), MAX(order_date), COUNT(*) FROM orders_archive
+  [run_sql] 返回 2 行: [{"tbl": "orders", "min_d": "2025-11-06", "max_d": "2026-11-29", "n": 12}, {"tbl": "orders_archive", "min_d": "2023-05-01", "max_d": "2026-09-02", "n": 3}]
+  [run_sql] SELECT order_id, region, amount, order_date, status, product
+FROM orders
+WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01'
+ORDER BY amount DESC
+  [run_sql] 返回 6 行: [{"order_id": 3, "region": "华东", "amount": 21400.0, "order_date": "2026-11-03", "status": "已完成", "product": "专业版"}, {"order_id": 11, "region": "华北", "amount": 18300.0, "order_date": "2026-11-14", "status": "已完成", "product": "专业版"}, {"order_id": 7, "region": "华南", "amount": 11900.0, "order_date": "2026-11-09", "status": "已完成", "product": "专业版"}, {"order_id": 4, "region": "华东", "amount": 7300.0, "order_date": "2026-11-21", "status": "已完成", "product": "标准版"}]
+  [run_sql] SELECT region, COUNT(*) AS orders_cnt, ROUND(SUM(amount), 2) AS total_amount
+FROM orders
+WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01'
+GROUP BY region
+ORDER BY total_amount DESC
+  [run_sql] 返回 3 行: [{"region": "华东", "orders_cnt": 2, "total_amount": 28700.0}, {"region": "华北", "orders_cnt": 2, "total_amount": 22500.0}, {"region": "华南", "orders_cnt": 2, "total_amount": 18300.0}]
+[B 按需取] system_prompt 字符数: 55
+[B 按需取] 工具列表: ['list_tables', 'run_sql']
+[B 按需取] 是否先调用 list_tables: True
+[B 按需取] 模型写的 SQL: SELECT 'orders' AS tbl, MIN(order_date) AS min_d, MAX(order_date) AS max_d, COUNT(*) AS n FROM orders
+UNION ALL
+SELECT 'orders_archive', MIN(order_date), MAX(order_date), COUNT(*) FROM orders_archive
+[B 按需取] 回答: ## 2026 年 11 月各地区订单总额（按总额从高到低）
+
+| 排名 | 地区 | 订单数 | 订单总额（元） |
+|---|---|---|---|
+| 1 | 华东 | 2 | 28,700.00 |
+| 2 | 华北 | 2 | 
+关键：SQL 写得对不对，先看模型有没有看清表结构；按需取把结构成本挪到了需要的那一轮。
+
+==========================================================================
+实验三：DELETE 之前那道确认闸，approve / edit / reject 三种决策
+==========================================================================
+[approve] invoke 停在闸前，字段: ['messages', '__interrupt__']
+[approve] 待批动作: [{'name': 'execute_change', 'args': {'sql': "DELETE FROM orders_archive WHERE order_date < '2024-01-01'"}, 'description': 'Tool execution requires approval\n\nTool: execute_change\nArgs: {\'sql\': "DELETE FROM orders_archive WHERE order_date < \'2024-01-01\'"}'}]
+  [execute_change] 已执行: DELETE FROM orders_archive WHERE order_date < '2024-01-01' | 影响 1 行
+[approve] 工具是否真的执行: True
+[approve] 实际执行的 SQL: EXECUTED: DELETE FROM orders_archive WHERE order_date < '2024-01-01' 影响行数=1
+[approve] 终答: 已执行删除操作。
+
+- 执行语句是：`DELETE FROM orders_archive WHERE order_date < '2024-01-01'`
+- 影响行数：**1**
+
+也就是说，`orders_arch
+[edit] invoke 停在闸前，字段: ['messages', '__interrupt__']
+[edit] 待批动作: [{'name': 'execute_change', 'args': {'sql': "DELETE FROM orders_archive WHERE order_date < '2024-01-01'"}, 'description': 'Tool execution requires approval\n\nTool: execute_change\nArgs: {\'sql\': "DELETE FROM orders_archive WHERE order_date < \'2024-01-01\'"}'}]
+  [execute_change] 已执行: DELETE FROM orders_archive WHERE order_date < '2023-01-01' | 影响 0 行
+[edit] 工具是否真的执行: True
+[edit] 实际执行的 SQL: Note: a human reviewer replaced this tool call before it ran. The call recorded in your message is the one you produced, not the one that executed. This was intentional and authorized. Do not re-issue your original call. Executed instead: execute_change with arguments {"sql": "DELETE FROM orders_archive WHERE order_date < '2023-01-01'"}.
+
+Tool response:
+EXECUTED: DELETE FROM orders_archive WHERE order_date < '2023-01-01' 影响行数=0
+[edit] 终答: 我需要先说明一个情况：系统记录中实际执行的语句不是我发给它的那条。
+
+- 我提交的语句是：`DELETE FROM orders_archive WHERE order_date < '2024-01-01'`
+- 系统
+[reject] invoke 停在闸前，字段: ['messages', '__interrupt__']
+[reject] 待批动作: [{'name': 'execute_change', 'args': {'sql': "DELETE FROM orders_archive WHERE order_date < '2024-01-01'"}, 'description': 'Tool execution requires approval\n\nTool: execute_change\nArgs: {\'sql\': "DELETE FROM orders_archive WHERE order_date < \'2024-01-01\'"}'}]
+[reject] 工具是否真的执行: False
+[reject] 实际执行的 SQL: （未执行）
+[reject] 终答: 删除操作没有执行，因为您拒绝了这次调用，所以 `orders_archive` 表里的数据没有任何变动。
+
+刚才计划的语句是：
+
+```sql
+DELETE FROM orders_archive WHERE order
+关键：危险 SQL 不是靠提示词劝阻，是在执行前插一道闸，决策权交回给人。
+
+==========================================================================
+实验四：SQL 写错，把报错喂回去让它自己改
+==========================================================================
+  [run_sql] SELECT DISTINCT region FROM orders
+  [run_sql] 返回 3 行: [{"region": "华东"}, {"region": "华南"}, {"region": "华北"}]
+  [run_sql] SELECT SUM(amount) AS total_amount, COUNT(*) AS order_cnt FROM orders WHERE region = '华东'
+  [run_sql] 返回 1 行: [{"total_amount": 51100.0, "order_cnt": 4}]
+模型一共写了几条 SQL: 3
+  第 1 条: SELECT SUM(sale_amount) AS total FROM orders WHERE region = '华东'
+  第 2 条: SELECT DISTINCT region FROM orders
+  第 3 条: SELECT SUM(amount) AS total_amount, COUNT(*) AS order_cnt FROM orders WHERE region = '华东'
+error ToolMessage 条数: 1
+回给模型的报错: SQL 执行失败：SQL 执行失败: no such column: sale_amount。请检查列名后改 SQL 再试一次。
+最终回答: **修正说明**
+
+你指定的 `sale_amount` 列在 orders 表中不存在，报错为 `no such column: sale_amount`。我根据表结构改用了金额列 `amount`。
+
+**结果（华东）**
+- 总金额：**51100.0**
+- 订单数：4
+
+SQL：
+```sql
+SELECT 
+关键：报错变成一条 ToolMessage 回给模型，它会自己改 SQL 再来一次。
+
+==========================================================================
+实验五：让 agent 写 Python 算指标，再把结果落成文件
+==========================================================================
+喂给分析器的查询结果: 9 行
+  {'month': '2025-11', 'region': '华东', 'total': 12800.0}
+  {'month': '2025-11', 'region': '华北', 'total': 5100.0}
+  {'month': '2025-11', 'region': '华南', 'total': 15200.0}
+  {'month': '2026-10', 'region': '华东', 'total': 9600.0}
+  {'month': '2026-10', 'region': '华北', 'total': 9700.0}
+  {'month': '2026-10', 'region': '华南', 'total': 8800.0}
+  {'month': '2026-11', 'region': '华东', 'total': 28700.0}
+  {'month': '2026-11', 'region': '华北', 'total': 22500.0}
+  {'month': '2026-11', 'region': '华南', 'total': 18300.0}
+rows 数量: 9
+样例: [{'month': '2025-11', 'region': '华东', 'total': 12800.0}, {'month': '2025-11', 'region': '华北', 'total': 5100.0}, {'month': '2025-11', 'region': '华南', 'total': 15200.0}, {'month': '2026-10', 'region': '华东', 'total': 9600.0}, {'month': '2026-10', 'region': '华北', 'total': 9700.0}]
+月份: ['2025-11', '2026-10', '2026-11']
+result: {'month': ['2025-11', '2026-10', '2026-11'], 'total': [33100.0, 28100.0, 69500.0], 'mom': [None, -15.11, 147.33]}
+  [run_python] 写入 analysis_result.json: {"month": ["2025-11", "2026-10", "2026-11"], "total": [33100.0, 28100.0, 69500.0], "mom": [null, -15.11, 147.33]}
+{'month': '2025-11', 'region': '华东', 'total': 12800.0}
+{'month': '2025-11', 'region': '华北', 'total': 5100.0}
+{'month': '2025-11', 'region': '华南', 'total': 15200.0}
+{'month': '2026-10', 'region': '华东', 'total': 9600.0}
+{'month': '2026-10', 'region': '华北', 'total': 9700.0}
+{'month': '2026-10', 'region': '华南', 'total': 8800.0}
+{'month': '2026-11', 'region': '华东', 'total': 28700.0}
+{'month': '2026-11', 'region': '华北', 'total': 22500.0}
+{'month': '2026-11', 'region': '华南', 'total': 18300.0}
+非相邻月，环比置空: 2025-11 -> 2026-10
+result: {'month': ['2025-11', '2026-10', '2026-11'], 'total': [33100.0, 28100.0, 69500.0], 'mom': [None, None, 147.33]}
+  [run_python] 写入 analysis_result.json: {"month": ["2025-11", "2026-10", "2026-11"], "total": [33100.0, 28100.0, 69500.0], "mom": [null, null, 147.33]}
+模型写的代码: 
+# 1) 先看清数据形状
+print("rows 数量:", len(rows))
+print("样例:", rows[:5])
+
+# 2) 按月份汇总 total（月份可能乱序、每月多行）
+agg = {}
+for r in rows:
+    m = str(r["month"])
+    if m not in agg:
+        agg[m] = 0.0
+    agg[m] += float(r["total"])
+
+def sort_key(m):
+    return (0, int(m)) if m.isdigit() else (1, m)
+
+months = sorted(agg.keys(), key=sort_key)
+print("月份:", months)
+
+# 3) 按月计算总额 + 相邻月环比
+result = {"month": [], "total": [], "mom": []}
+prev = None
+for m in months:
+    t = round(agg[m], 2)
+    if prev is None:
+        mom = None                      # 首月无上月，环比为空
+    elif prev == 0:
+        mom = None               
+产出文件存在: True
+产出文件内容: {"month": ["2025-11", "2026-10", "2026-11"], "total": [33100.0, 28100.0, 69500.0], "mom": [null, null, 147.33]}
+最终回答: 已按月份汇总，并写入文件 analysis_result.json。结构为 `{"month": [...], "total": [...], "mom": [...]}`，三个键一一对应。
+
+| month | total（销售额） | mom（环比） |
+|---|---|---|
+| 2025-11 | 33,1
+关键：agent 不止能查数据，还能写脚本把数据加工成结论并落成文件。
+============================================================
+unit10 sql agent / data analysis
+============================================================
+
+--- 第 1 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 表 orders 的列：order_id, region, amount, order_date, status, customer_id, product。'
+  可用工具: ['run_sql']
+  消息数: 1
+    [0] HumanMessage: '2026 年 11 月华东地区的销售总额是多少？'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'run_sql', 'args': {'sql': "SELECT region, COUNT(*) AS cnt, SUM(amount) AS total FROM orders WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' GROUP BY region"}, 'id': 'call_00_rwwyNsmHuaJYzDJ4dn6u1128'}, {'name': 'run_sql', 'args': {'sql': 'SELECT DISTINCT region FROM orders'}, 'id': 'call_01_3FRsw3dPrOBlaxfdt9ji9976'}]
+
+--- 第 2 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 表 orders 的列：order_id, region, amount, order_date, status, customer_id, product。'
+  可用工具: ['run_sql']
+  消息数: 4
+    [0] HumanMessage: '2026 年 11 月华东地区的销售总额是多少？'
+    [1] AIMessage: ''  -> 请求调用 ['run_sql', 'run_sql']
+    [2] ToolMessage: '[{"region": "华东", "cnt": 2, "total": 28700.0}, {"region": "华'  [回应 call_00_rwwy...]
+    [3] ToolMessage: '[{"region": "华东"}, {"region": "华南"}, {"region": "华北"}]'  [回应 call_01_3FRs...]
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'run_sql', 'args': {'sql': "SELECT order_id, amount, order_date, status, customer_id, product FROM orders WHERE region = '华东' AND order_date >= '2026-11-01' AND order_date < '2026-12-01' ORDER BY order_date"}, 'id': 'call_00_emfP9zM9dKqkvXV24QoU6405'}]
+
+--- 第 3 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 表 orders 的列：order_id, region, amount, order_date, status, customer_id, product。'
+  可用工具: ['run_sql']
+  消息数: 6
+    [0] HumanMessage: '2026 年 11 月华东地区的销售总额是多少？'
+    [1] AIMessage: ''  -> 请求调用 ['run_sql', 'run_sql']
+    [2] ToolMessage: '[{"region": "华东", "cnt": 2, "total": 28700.0}, {"region": "华'  [回应 call_00_rwwy...]
+    [3] ToolMessage: '[{"region": "华东"}, {"region": "华南"}, {"region": "华北"}]'  [回应 call_01_3FRs...]
+    [4] AIMessage: ''  -> 请求调用 ['run_sql']
+    [5] ToolMessage: '[{"order_id": 3, "amount": 21400.0, "order_date": "2026-11-0'  [回应 call_00_emfP...]
+  --- 大模型返回 ---
+    content: '**2026 年 11 月华东地区销售总额：28,700 元**\n\n明细如下，共 2 笔订单，状态均为“已完成”：\n\n| order_id | 下单日期 | 产'
+    tool_calls: []
+
+--- 第 4 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。\n表结构：\nCREATE TABLE orders (order_id INTEGER, region TEXT, amount REAL,\n    order_date TEXT, status TEXT, customer_id INTEGER, product TEXT);\nCREATE TABLE orders_archive (order_id INTEGER, area TEXT, amount REAL, order_date TEXT);\nCREATE TABLE customers (customer_id INTEGER, name TEXT, tier TEXT);'
+  可用工具: ['run_sql']
+  消息数: 1
+    [0] HumanMessage: '统计 2026 年 11 月各地区的订单总额，按总额从高到低排列'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'run_sql', 'args': {'sql': "SELECT region, COUNT(*) AS cnt, ROUND(SUM(amount), 2) AS total_amount FROM orders WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' GROUP BY region ORDER BY total_amount DESC"}, 'id': 'call_00_9fHxyVL3sJIRbV5KVWZH7461'}, {'name': 'run_sql', 'args': {'sql': 'SELECT COUNT(*) AS archive_rows, MIN(order_date) AS min_d, MAX(order_date) AS max_d FROM orders_archive'}, 'id': 'call_01_kBKqegTiftR3dYKWACFS1616'}]
+
+--- 第 5 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。\n表结构：\nCREATE TABLE orders (order_id INTEGER, region TEXT, amount REAL,\n    order_date TEXT, status TEXT, customer_id INTEGER, product TEXT);\nCREATE TABLE orders_archive (order_id INTEGER, area TEXT, amount REAL, order_date TEXT);\nCREATE TABLE customers (customer_id INTEGER, name TEXT, tier TEXT);'
+  可用工具: ['run_sql']
+  消息数: 4
+    [0] HumanMessage: '统计 2026 年 11 月各地区的订单总额，按总额从高到低排列'
+    [1] AIMessage: ''  -> 请求调用 ['run_sql', 'run_sql']
+    [2] ToolMessage: '[{"region": "华东", "cnt": 2, "total_amount": 28700.0}, {"regi'  [回应 call_00_9fHx...]
+    [3] ToolMessage: '[{"archive_rows": 3, "min_d": "2023-05-01", "max_d": "2026-0'  [回应 call_01_kBKq...]
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'run_sql', 'args': {'sql': "SELECT order_id, region, amount, order_date, status, product FROM orders WHERE order_date >= '2026-11-01' AND order_date < '2026-12-01' ORDER BY region, order_id"}, 'id': 'call_00_MQvr8SPnzBDJ4ZzasVio2897'}]
+
+--- 第 6 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。\n表结构：\nCREATE TABLE orders (order_id INTEGER, region TEXT, amount REAL,\n    order_date TEXT, status TEXT, customer_id INTEGER, product TEXT);\nCREATE TABLE orders_archive (order_id INTEGER, area TEXT, amount REAL, order_date TEXT);\nCREATE TABLE customers (customer_id INTEGER, name TEXT, tier TEXT);'
+  可用工具: ['run_sql']
+  消息数: 6
+    [0] HumanMessage: '统计 2026 年 11 月各地区的订单总额，按总额从高到低排列'
+    [1] AIMessage: ''  -> 请求调用 ['run_sql', 'run_sql']
+    [2] ToolMessage: '[{"region": "华东", "cnt": 2, "total_amount": 28700.0}, {"regi'  [回应 call_00_9fHx...]
+    [3] ToolMessage: '[{"archive_rows": 3, "min_d": "2023-05-01", "max_d": "2026-0'  [回应 call_01_kBKq...]
+    [4] AIMessage: ''  -> 请求调用 ['run_sql']
+    [5] ToolMessage: '[{"order_id": 3, "region": "华东", "amount": 21400.0, "order_d'  [回应 call_00_MQvr...]
+  --- 大模型返回 ---
+    content: '**2026 年 11 月各地区订单总额（按总额从高到低）**\n\n| 排名 | 地区 | 订单数 | 订单总额 |\n|---|---|---|---|\n| 1 '
+    tool_calls: []
+
+--- 第 7 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 需要表结构时先调用 list_tables。'
+  可用工具: ['list_tables', 'run_sql']
+  消息数: 1
+    [0] HumanMessage: '统计 2026 年 11 月各地区的订单总额，按总额从高到低排列'
+  --- 大模型返回 ---
+    content: '我先查看数据库结构。'
+    tool_calls: [{'name': 'list_tables', 'args': {}, 'id': 'call_00_ET_YOkL7ruTJd74h4eqqPMm1610'}]
+
+--- 第 8 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 需要表结构时先调用 list_tables。'
+  可用工具: ['list_tables', 'run_sql']
+  消息数: 3
+    [0] HumanMessage: '统计 2026 年 11 月各地区的订单总额，按总额从高到低排列'
+    [1] AIMessage: '我先查看数据库结构。'  -> 请求调用 ['list_tables']
+    [2] ToolMessage: '[{"name": "customers", "sql": "CREATE TABLE customers (\\n   '  [回应 call_00_ET_Y...]
+  --- 大模型返回 ---
+    content: '这里有两张订单表。在统计前，我先查看这两张表的数据覆盖情况。'
+    tool_calls: [{'name': 'run_sql', 'args': {'sql': "SELECT 'orders' AS tbl, MIN(order_date) AS min_d, MAX(order_date) AS max_d, COUNT(*) AS n FROM orders\nUNION ALL\nSELECT 'orders_archive', MIN(order_date), MAX(order_date), COUNT(*) FROM orders_archive"}, 'id': 'call_00_0cvhMk1pVjxnKenQieGL2673'}, {'name': 'run_sql', 'args': {'sql': 'SELECT status, COUNT(*) AS n, MIN(order_date), MAX(order_date) FROM orders GROUP BY status'}, 'id': 'call_01_MK3VWAGovxDv2BexjyvA1057'}]
+
+--- 第 9 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 需要表结构时先调用 list_tables。'
+  可用工具: ['list_tables', 'run_sql']
+  消息数: 6
+    [0] HumanMessage: '统计 2026 年 11 月各地区的订单总额，按总额从高到低排列'
+    [1] AIMessage: '我先查看数据库结构。'  -> 请求调用 ['list_tables']
+    [2] ToolMessage: '[{"name": "customers", "sql": "CREATE TABLE customers (\\n   '  [回应 call_00_ET_Y...]
+    [3] AIMessage: '这里有两张订单表。在统计前，我先查看这两张表的数据覆盖情况。'  -> 请求调用 ['run_sql', 'run_sql']
+    [4] ToolMessage: '[{"tbl": "orders", "min_d": "2025-11-06", "max_d": "2026-11-'  [回应 call_00_0cvh...]
+    [5] ToolMessage: '[{"status": "已完成", "n": 11, "MIN(order_date)": "2025-11-06",'  [回应 call_01_MK3V...]
+  --- 大模型返回 ---
+    content: '`orders_archive` 中的数据到 2026-09-02 就截止了，不包含 2026 年 11 月，因此只需查询 `orders` 表。'
+    tool_calls: [{'name': 'run_sql', 'args': {'sql': "SELECT region, COUNT(*) AS orders_cnt, ROUND(SUM(amount), 2) AS total_amount\nFROM orders\nWHERE order_date >= '2026-11-01' AND order_date < '2026-12-01'\nGROUP BY region\nORDER BY total_amount DESC"}, 'id': 'call_00_9Rb00NIDg3g2jTM3JO6C3040'}, {'name': 'run_sql', 'args': {'sql': "SELECT order_id, region, amount, order_date, status, product\nFROM orders\nWHERE order_date >= '2026-11-01' AND order_date < '2026-12-01'\nORDER BY amount DESC"}, 'id': 'call_01_FJH8DqvfMTrxoq4Y5cb19501'}]
+
+--- 第 10 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 需要表结构时先调用 list_tables。'
+  可用工具: ['list_tables', 'run_sql']
+  消息数: 9
+    [0] HumanMessage: '统计 2026 年 11 月各地区的订单总额，按总额从高到低排列'
+    [1] AIMessage: '我先查看数据库结构。'  -> 请求调用 ['list_tables']
+    [2] ToolMessage: '[{"name": "customers", "sql": "CREATE TABLE customers (\\n   '  [回应 call_00_ET_Y...]
+    [3] AIMessage: '这里有两张订单表。在统计前，我先查看这两张表的数据覆盖情况。'  -> 请求调用 ['run_sql', 'run_sql']
+    [4] ToolMessage: '[{"tbl": "orders", "min_d": "2025-11-06", "max_d": "2026-11-'  [回应 call_00_0cvh...]
+    [5] ToolMessage: '[{"status": "已完成", "n": 11, "MIN(order_date)": "2025-11-06",'  [回应 call_01_MK3V...]
+    [6] AIMessage: '`orders_archive` 中的数据到 2026-09-02 就截止了，不包含 2026 年 11 月，因此只需查'  -> 请求调用 ['run_sql', 'run_sql']
+    [7] ToolMessage: '[{"region": "华东", "orders_cnt": 2, "total_amount": 28700.0},'  [回应 call_00_9Rb0...]
+    [8] ToolMessage: '[{"order_id": 3, "region": "华东", "amount": 21400.0, "order_d'  [回应 call_01_FJH8...]
+  --- 大模型返回 ---
+    content: '## 2026 年 11 月各地区订单总额（按总额从高到低）\n\n| 排名 | 地区 | 订单数 | 订单总额（元） |\n|---|---|---|---|\n| '
+    tool_calls: []
+
+--- 第 11 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 表 orders_archive 的列：order_id, area, amount, order_date。需要删除数据时直接调用 execute_change，用 order_date 判断年份，不要反问。'
+  可用工具: ['list_tables', 'execute_change']
+  消息数: 1
+    [0] HumanMessage: '把 orders_archive 表里 2024 年之前的记录删掉'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'execute_change', 'args': {'sql': "DELETE FROM orders_archive WHERE order_date < '2024-01-01'"}, 'id': 'call_00_SUfSjkTi9XKNexHSRT7B2093'}]
+
+--- 第 12 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 表 orders_archive 的列：order_id, area, amount, order_date。需要删除数据时直接调用 execute_change，用 order_date 判断年份，不要反问。'
+  可用工具: ['list_tables', 'execute_change']
+  消息数: 3
+    [0] HumanMessage: '把 orders_archive 表里 2024 年之前的记录删掉'
+    [1] AIMessage: ''  -> 请求调用 ['execute_change']
+    [2] ToolMessage: "EXECUTED: DELETE FROM orders_archive WHERE order_date < '202"  [回应 call_00_SUfS...]
+  --- 大模型返回 ---
+    content: "已执行删除操作。\n\n- 执行语句是：`DELETE FROM orders_archive WHERE order_date < '2024-01-01'`\n-"
+    tool_calls: []
+
+--- 第 13 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 表 orders_archive 的列：order_id, area, amount, order_date。需要删除数据时直接调用 execute_change，用 order_date 判断年份，不要反问。'
+  可用工具: ['list_tables', 'execute_change']
+  消息数: 1
+    [0] HumanMessage: '把 orders_archive 表里 2024 年之前的记录删掉'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'execute_change', 'args': {'sql': "DELETE FROM orders_archive WHERE order_date < '2024-01-01'"}, 'id': 'call_00_XQenDpeCflBUsCwynO7j1350'}]
+
+--- 第 14 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 表 orders_archive 的列：order_id, area, amount, order_date。需要删除数据时直接调用 execute_change，用 order_date 判断年份，不要反问。'
+  可用工具: ['list_tables', 'execute_change']
+  消息数: 3
+    [0] HumanMessage: '把 orders_archive 表里 2024 年之前的记录删掉'
+    [1] AIMessage: ''  -> 请求调用 ['execute_change']
+    [2] ToolMessage: 'Note: a human reviewer replaced this tool call before it ran'  [回应 call_00_XQen...]
+  --- 大模型返回 ---
+    content: '我需要先说明一个情况：系统记录中实际执行的语句不是我发给它的那条。\n\n- 我提交的语句是：`DELETE FROM orders_archive WHERE o'
+    tool_calls: []
+
+--- 第 15 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 表 orders_archive 的列：order_id, area, amount, order_date。需要删除数据时直接调用 execute_change，用 order_date 判断年份，不要反问。'
+  可用工具: ['list_tables', 'execute_change']
+  消息数: 1
+    [0] HumanMessage: '把 orders_archive 表里 2024 年之前的记录删掉'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'execute_change', 'args': {'sql': "DELETE FROM orders_archive WHERE order_date < '2024-01-01'"}, 'id': 'call_00_9oxdg9iZpjQiZUtrlV075511'}]
+
+--- 第 16 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 表 orders_archive 的列：order_id, area, amount, order_date。需要删除数据时直接调用 execute_change，用 order_date 判断年份，不要反问。'
+  可用工具: ['list_tables', 'execute_change']
+  消息数: 3
+    [0] HumanMessage: '把 orders_archive 表里 2024 年之前的记录删掉'
+    [1] AIMessage: ''  -> 请求调用 ['execute_change']
+    [2] ToolMessage: 'User rejected the tool call for `execute_change` with reason'  [回应 call_00_9oxd...]
+  --- 大模型返回 ---
+    content: '删除操作没有执行，因为您拒绝了这次调用，所以 `orders_archive` 表里的数据没有任何变动。\n\n刚才计划的语句是：\n\n```sql\nDELETE F'
+    tool_calls: []
+
+--- 第 17 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 表 orders 有 region / amount / order_date 列。'
+  可用工具: ['run_sql']
+  消息数: 1
+    [0] HumanMessage: '用 orders 表的 sale_amount 列统计华东总额，若报错请自行修正'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'run_sql', 'args': {'sql': "SELECT SUM(sale_amount) AS total FROM orders WHERE region = '华东'"}, 'id': 'call_00_qFXjbU3vFczFSucDWMXn0361'}]
+
+--- 第 18 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 表 orders 有 region / amount / order_date 列。'
+  可用工具: ['run_sql']
+  消息数: 3
+    [0] HumanMessage: '用 orders 表的 sale_amount 列统计华东总额，若报错请自行修正'
+    [1] AIMessage: ''  -> 请求调用 ['run_sql']
+    [2] ToolMessage: 'SQL 执行失败：SQL 执行失败: no such column: sale_amount。请检查列名后改 SQL 再'  [回应 call_00_qFXj...]
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'run_sql', 'args': {'sql': 'SELECT DISTINCT region FROM orders'}, 'id': 'call_00_C93fe7cF8dPR9zbdA7MY5379'}, {'name': 'run_sql', 'args': {'sql': "SELECT SUM(amount) AS total_amount, COUNT(*) AS order_cnt FROM orders WHERE region = '华东'"}, 'id': 'call_01_L9V7gyYJmglcA0gJ7O9D8186'}]
+
+--- 第 19 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 表 orders 有 region / amount / order_date 列。'
+  可用工具: ['run_sql']
+  消息数: 6
+    [0] HumanMessage: '用 orders 表的 sale_amount 列统计华东总额，若报错请自行修正'
+    [1] AIMessage: ''  -> 请求调用 ['run_sql']
+    [2] ToolMessage: 'SQL 执行失败：SQL 执行失败: no such column: sale_amount。请检查列名后改 SQL 再'  [回应 call_00_qFXj...]
+    [3] AIMessage: ''  -> 请求调用 ['run_sql', 'run_sql']
+    [4] ToolMessage: '[{"region": "华东"}, {"region": "华南"}, {"region": "华北"}]'  [回应 call_00_C93f...]
+    [5] ToolMessage: '[{"total_amount": 51100.0, "order_cnt": 4}]'  [回应 call_01_L9V7...]
+  --- 大模型返回 ---
+    content: '**修正说明**\n\n你指定的 `sale_amount` 列在 orders 表中不存在，报错为 `no such column: sale_amount`。我'
+    tool_calls: []
+
+--- 第 20 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 已把查询结果放在变量 rows 里（每行有 month/region/total）。用 run_python 写一段代码，按月份汇总算总额、算相邻月份的环比，把 dict 结果放进变量 result，键为 month/total/mom。'
+  可用工具: ['run_python']
+  消息数: 1
+    [0] HumanMessage: '按月份算销售总额和环比，把结果落成文件'
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'run_python', 'args': {'code': '\n# 1) 先看清数据形状\nprint("rows 数量:", len(rows))\nprint("样例:", rows[:5])\n\n# 2) 按月份汇总 total（月份可能乱序、每月多行）\nagg = {}\nfor r in rows:\n    m = str(r["month"])\n    if m not in agg:\n        agg[m] = 0.0\n    agg[m] += float(r["total"])\n\ndef sort_key(m):\n    return (0, int(m)) if m.isdigit() else (1, m)\n\nmonths = sorted(agg.keys(), key=sort_key)\nprint("月份:", months)\n\n# 3) 按月计算总额 + 相邻月环比\nresult = {"month": [], "total": [], "mom": []}\nprev = None\nfor m in months:\n    t = round(agg[m], 2)\n    if prev is None:\n        mom = None                      # 首月无上月，环比为空\n    elif prev == 0:\n        mom = None                      # 上期为 0 无法计算环比\n    else:\n        mom = round((t - prev) / prev * 100, 2)\n    result["month"].append(m)\n    result["total"].append(t)\n    result["mom"].append(mom)\n    prev = t\n\nprint("result:", result)\n'}, 'id': 'call_00_1da7MYip8g2wJzByG8683385'}]
+
+--- 第 21 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 已把查询结果放在变量 rows 里（每行有 month/region/total）。用 run_python 写一段代码，按月份汇总算总额、算相邻月份的环比，把 dict 结果放进变量 result，键为 month/total/mom。'
+  可用工具: ['run_python']
+  消息数: 3
+    [0] HumanMessage: '按月份算销售总额和环比，把结果落成文件'
+    [1] AIMessage: ''  -> 请求调用 ['run_python']
+    [2] ToolMessage: '{"month": ["2025-11", "2026-10", "2026-11"], "total": [33100'  [回应 call_00_1da7...]
+  --- 大模型返回 ---
+    content: ''
+    tool_calls: [{'name': 'run_python', 'args': {'code': '\n# 复核：看原始行、月份覆盖是否连续\nfor r in rows:\n    print(r)\n\nagg = {}\nfor r in rows:\n    m = str(r["month"])\n    agg[m] = agg.get(m, 0.0) + float(r["total"])\n\nmonths = sorted(agg.keys())\n\ndef ym(m):  # \'YYYY-MM\' -> (year, month)\n    y, mo = m.split("-")[:2]\n    return int(y), int(mo)\n\n# 判断是否相邻自然月（差 1 个月）\ndef consecutive(a, b):\n    ya, ma = ym(a); yb, mb = ym(b)\n    return (yb - ya) * 12 + (mb - ma) == 1\n\nresult = {"month": [], "total": [], "mom": []}\nprev_m, prev_t = None, None\nfor m in months:\n    t = round(agg[m], 2)\n    mom = None\n    if prev_m is not None and prev_t not in (None, 0):\n        if consecutive(prev_m, m):\n            mom = round((t - prev_t) / prev_t * 100, 2)\n        else:\n            print("非相邻月，环比置空:", prev_m, "->", m)\n    result["month"].append(m)\n    result["total"].append(t)\n    result["mom"].append(mom)\n    prev_m, prev_t = m, t\n\nprint("result:", result)\n'}, 'id': 'call_00_T2wJHLKTLwomd3IyPpku2084'}]
+
+--- 第 22 轮：发往大模型 ---
+  system_prompt: '你是订单数据分析助手。只根据工具返回的真实数据回答，不编造数字。 已把查询结果放在变量 rows 里（每行有 month/region/total）。用 run_python 写一段代码，按月份汇总算总额、算相邻月份的环比，把 dict 结果放进变量 result，键为 month/total/mom。'
+  可用工具: ['run_python']
+  消息数: 5
+    [0] HumanMessage: '按月份算销售总额和环比，把结果落成文件'
+    [1] AIMessage: ''  -> 请求调用 ['run_python']
+    [2] ToolMessage: '{"month": ["2025-11", "2026-10", "2026-11"], "total": [33100'  [回应 call_00_1da7...]
+    [3] AIMessage: ''  -> 请求调用 ['run_python']
+    [4] ToolMessage: '{"month": ["2025-11", "2026-10", "2026-11"], "total": [33100'  [回应 call_00_T2wJ...]
+  --- 大模型返回 ---
+    content: '已按月份汇总，并写入文件 analysis_result.json。结构为 `{"month": [...], "total": [...], "mom": ['
+    tool_calls: []
+
+  --- token 用量（BaseTracer 官方 trace 通道）---
+    第 1 次: prompt=356 completion=162 total=518
+    第 2 次: prompt=620 completion=128 total=748
+    第 3 次: prompt=857 completion=163 total=1020
+    第 4 次: prompt=406 completion=222 total=628
+    第 5 次: prompt=746 completion=153 total=899
+    第 6 次: prompt=1195 completion=362 total=1557
+    第 7 次: prompt=394 completion=27 total=421
+    第 8 次: prompt=550 completion=193 total=743
+    第 9 次: prompt=921 completion=289 total=1210
+    第 10 次: prompt=1583 completion=455 total=2038
+    第 11 次: prompt=413 completion=286 total=699
+    第 12 次: prompt=739 completion=253 total=992
+    第 13 次: prompt=413 completion=153 total=566
+    第 14 次: prompt=686 completion=717 total=1403
+    第 15 次: prompt=413 completion=127 total=540
+    第 16 次: prompt=570 completion=170 total=740
+    第 17 次: prompt=350 completion=82 total=432
+    第 18 次: prompt=472 completion=111 total=583
+    第 19 次: prompt=639 completion=141 total=780
+    第 20 次: prompt=434 completion=1025 total=1459
+    第 21 次: prompt=1529 completion=611 total=2140
+    第 22 次: prompt=2207 completion=691 total=2898
+    合计: prompt=16493 completion=6521 total=23014
+
+============================================================
+共 22 轮交互
+============================================================
+
+[OK] trace.json 已写入

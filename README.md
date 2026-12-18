@@ -113,8 +113,8 @@ chat model / embeddings / vectorstore / document loader / toolkit 各有独立�
 - 59 几十页 wiki 怎么一眼看出关联：可视化节点图
 - 60 【实战】有 wiki 和没 wiki，agent 答同一组问题差多少
 
-**单元十 · SQL agent 与数据分析（61–66）⬜ 待写**
-sqlite + DeepSeek 全程能跑，把「自然语言问数据库」做透，以全季收官的 mini Claude Code 结束。
+**单元十 · SQL agent 与数据分析（61–65）✅ 已完成（合并篇）**
+sqlite + DeepSeek 全程能跑，把「自然语言问数据库」做透；本单元合并篇代码见 [`article_s2_unit10_sql_agent/`](articles/article_s2_unit10_sql_agent/)：模型只写 SQL 字符串、schema 329 vs 55 字符、DELETE 前三种决策、报错回喂自愈、9 行结果落成指标文件。第 66 篇全季收官实战待写。
 - 61 一句自然语言怎么变成真 SQL：SQL agent 跑通
 - 62 表结构该进提示词，还是让工具按需去取
 - 63 DROP 和 DELETE 之前，那道确认闸怎么插
